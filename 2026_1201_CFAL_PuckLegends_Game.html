@@ -1521,6 +1521,10 @@ body.rp #vicT{visibility:hidden}
 </div></div>
 <div id="wipe"></div>
 
+<style id="noAdmin">
+/* 1 Dec 2026: settings and full screen only on the home screen; the in-game, menu, result and tournament buttons are gone */
+#bFull,#bGear,#hFull,#hGear,#eGear,#cupSet,#usAdmin{display:none!important}
+</style>
 <script id="core">
 "use strict";
 /* ==========================================================================
@@ -6567,7 +6571,7 @@ function finalEnd(m) {
 }
 /* ---------- wiring ---------- */
 $("cupBack").onclick = closeCup;
-$("cupSet").onclick = () => { const go = () => { show("cup", false); openMs(["cup", "cupf"], openCup); }; if (lockSet()) askUnlock(go); else go(); };   // these are Settings too, so the password guards them
+$("cupSet").onclick = () => { return; const go = () => { show("cup", false); openMs(["cup", "cupf"], openCup); }; if (lockSet()) askUnlock(go); else go(); };   // these are Settings too, so the password guards them
 $("cupGo").onclick = startQualifier;
 $("cupTabBoard").onclick = () => { cupTab = "board"; cupTabs(); };
 $("cupEdit").onclick = () => { if (cupEdit) { cupEdit = false; return renderCup(); } needPass(() => { cupEdit = true; renderCup(); }, { kick: "Tournament", text: "Type the password to remove players from the leaderboard.", go: "Unlock" }); };
@@ -8014,7 +8018,7 @@ function storyGo(stage) {
   if (stage === 0) { goBehind("park"); return card({ kick: storyTwo ? "New players" : "New player", title: "Meet " + COACH().name, text: storyTwo ? `Five quick drills in the park for the two of you with ${COACH().name}, who shows each move first, then your first match: two against two Noobs.` : `Five quick drills in the park with ${COACH().name}. Watch each move first, then copy it. Then your first match against ${charName(RIVAL())}.`, art: (() => { const i = $("coachFull").cloneNode(); i.id = ""; i.className = "coachfull"; return i; })(), sound: "whistle", buttons: [["Let's go", () => startDrill(0)], ["Home", goHome, 1]] }); }
   const S = (storyTwo ? STAGES2 : STAGES)[stage], I = S.intro;
   goBehind(S.venue);
-  card({ kick: I.kick, title: typeof I.title === "function" ? I.title() : I.title, text: typeof I.text === "function" ? I.text() : I.text, pucks: storyTwo ? [youAs, RIVAL()].concat(S.faces) : ["you", RIVAL()], sound: "whistle", buttons: [[I.go, () => playStage(stage)], ["Settings", () => openHub({ ms: [S.ms], after: () => storyGo(stage) }), 1], ["Home", goHome, 1]] });
+  card({ kick: I.kick, title: typeof I.title === "function" ? I.title() : I.title, text: typeof I.text === "function" ? I.text() : I.text, pucks: storyTwo ? [youAs, RIVAL()].concat(S.faces) : ["you", RIVAL()], sound: "whistle", buttons: [[I.go, () => playStage(stage)], ["Home", goHome, 1]] });
 }
 function playStage(stage) {
   if (storyTwo) {
@@ -8442,7 +8446,7 @@ function toEnd() {
 /* ---------- home ---------- */
 function goBehind(venue) { const g = startWatch(null, true); g.venue = venue || "stadium"; V.dirty = true; show("home", false); musicFor(worldOf(g.venue).kind); if (HOME_IN && V.inset !== HOME_IN) { V.inset = HOME_IN; resize(); } }   // behind a card the court is the same size as on the home pages
 function goHome() { NAV++; hideCard(); show("vs", false); show("cup", false); cupOverlayOff(); show("coach", false); beaten.clear(); homeShow(); renderHome(false); renderPros(); show("home", true); setSnd(); homeLayout(); }
-let FUNPRO = store.get("faa4_funpro") === "1";
+let FUNPRO = true;   // Fun vs a pro is always on (1 Dec 2026: admin settings removed)
 function renderHome(menu) {
   const sizes = menu === "sizes", kinds = menu === "kinds";    // Play a friend's Normal-or-Fun question and the fun game modes, in the place of the game cards
   show("mFun", FUNPRO); $("menu").classList.toggle("three", !FUNPRO);   // Fun vs a pro is on the games page only when Settings says so
@@ -10160,7 +10164,7 @@ addEventListener("keyup", e => { const k = e.key.toLowerCase(); if (k in KEYMAP 
     <div class="hubgrid" id="usGrid"></div>
     <div id="usKeys" class="hidden"><h3 class="ustitle">Keys</h3><p class="usnote">Tap a key, then press the new one. Esc keeps the old one.</p><div class="uskeys" id="usKeyList"></div>
       <div class="go"><button class="btn alt" id="usKeyReset">Usual keys</button><button class="btn" id="usKeyDone">Back</button></div></div>
-    <div class="go" id="usFoot"><button class="btn alt" id="usAdmin">Admin settings</button><button class="btn" id="usDone">Done</button></div></div>`;
+    <div class="go" id="usFoot"><button class="btn alt hidden" id="usAdmin">Admin settings</button><button class="btn" id="usDone">Done</button></div></div>`;
   $("hub").after(s);
   const g = s.querySelector("#usGrid");
   const mk = (id, b, t, sw) => { const x = document.createElement("button"); x.className = "hubbtn" + (sw ? " sw" : ""); x.id = id; x.innerHTML = `<b>${b}</b><span>${t}</span>` + (sw ? `<em id="${id}S"></em>` : ""); g.append(x); return x; };
@@ -10207,7 +10211,7 @@ $("usName").onclick = () => {
   PLS.name = t; plSave(); usUI(); toast("Name changed", t, "#7dffa6");
 };
 $("usDone").onclick = () => closeUser();
-$("usAdmin").onclick = () => { closeUser(true); const f = usFrom; openHub(); };
+$("usAdmin").onclick = () => { };   // admin settings removed (1 Dec 2026)
 $("uset").onclick = e => { if (e.target.id === "uset") closeUser(); };
 addEventListener("keydown", e => { if (!keyWait && usOpenNow() && e.key === "Escape") { e.stopImmediatePropagation(); closeUser(); } }, true);
 for (const id of ["bGear", "hGear", "eGear"]) $(id).onclick = () => openUser();
@@ -13280,6 +13284,28 @@ function plNetFavs(S) { const me = S.host ? 0 : 1, f = [null, null]; f[me] = fav
 /* the win animation (game/victory.js) holds the result card back; wrapped again here so Puck Legends' own ending waits too */
 toEnd = vicHold(toEnd);
 
+/* ==========================================================================
+   THE SHIPPED SETTINGS (1 Dec 2026). The owner's AI Lab mix is now built in, with Blaze's Fire shot recharge at 7 seconds.
+   Admin settings are gone, so these are put into the game on every load, whatever an older visit saved.
+   ========================================================================== */
+const SHIPPED = {"set":[2,1.5,400,15,1,2000,0.7,0.87,190,1.15,5,26,6,1,15,26,20,1,5,26,6,1,5,26,6,200,1500,30,1500,750,750,50,1.15,5,26,6],"fun":{"wind":{"mul":1,"mass":5,"size":26,"grip":6},"shadow":{"mul":1,"mass":5,"size":26,"grip":6},"joker":{"mul":1,"mass":5,"size":26,"grip":6},"tide":{"mul":1,"mass":5,"size":26,"grip":6},"titan":{"mul":1,"mass":5,"size":26,"grip":6},"nova":{"mul":1,"mass":5,"size":26,"grip":6}},"fair":{"wind":{"mul":1.05,"mass":1,"size":1,"grip":1.05},"shadow":{"mul":1.03,"mass":1,"size":0.97,"grip":1.08},"red":{"mul":1.14,"mass":1,"size":1,"grip":0.9700000000000001},"blue":{"mul":1.36,"mass":1.15,"size":1.03,"grip":1},"tempest":{"mul":1.27,"mass":1,"size":0.97,"grip":1},"champion":{"mul":1.1,"mass":1.05,"size":1,"grip":1.03},"joker":{"mul":1,"mass":1,"size":1,"grip":1},"tide":{"mul":1.2,"mass":1.48,"size":1,"grip":1.04},"titan":{"mul":1.34,"mass":1.8,"size":1.05,"grip":0.96},"nova":{"mul":1.03,"mass":1,"size":0.98,"grip":1.02}},"pow":{"wind.cd":6,"gust.ball":1500,"gust.ballR":360,"gust.foe":1150,"gust.foeR":400,"shadow.cd":7,"shadow.dur":2,"red.cd":7,"red.dur":3,"fire.v":2500,"blue.cd":8,"blue.dur":2.475,"frost.run":1.4,"chill.slow":0.75,"chill.time":1.25,"tempest.cd":7.5,"dash.hit":900,"champion.cd":7,"champion.dur":2,"mag.pull":1300,"mag.near":220,"tide.cd":6,"wave.reach":340,"wave.push":600,"titan.cd":9,"titan.dur":4,"giant.size":2,"giant.mass":20,"giant.speed":1.4,"nova.cd":9,"joker.cd":9}};
+(() => { try { for (const p of LAB_PARTS) if (SHIPPED[p.key] != null) p.put(p.snap(p.load(SHIPPED[p.key]))); applyLive(); } catch (e) { } })();
+/* THE BEGINNER (1 Dec 2026: "make the beginner heavier and faster but dumber and not even do stuff"). The Beginner bots (the
+   Tournament and tutorial Beginner, and the Joker, Tide and Titan when they play as Beginner bots) are 2.5 times as heavy and
+   1.4 times as fast, aim far worse, and stand still most of the time: a short burst of play, then a few seconds of nothing. */
+for (const k of SB_BEGIN) if (BRAINS["sb_" + k]) Object.assign(BRAINS["sb_" + k], { hz: 1.5, noise: 60, react: 1.4 });
+const isBeginnerAI = a => !!(a && !a.net && (a.rand || SB_BEGIN.includes(a.name)));
+const begAiStep0 = aiStep;
+aiStep = function (m, k, dt) {
+  const a = m.ai[k], p = m.w && m.w.pl[k];
+  if (!isBeginnerAI(a) || !p || (m.o && m.o.dodge)) return begAiStep0(m, k, dt);
+  if (!p.begBoost) { p.begBoost = 1; p.m *= 2.5; p.vmax *= 1.4; }
+  if (a.begIdle === undefined) { a.begIdle = 0; a.begBusy = .6; }
+  a.begIdle -= dt;
+  if (a.begIdle > 0) { p.ix = p.iy = 0; return; }                       // just stands there
+  if (a.begIdle < -a.begBusy) { a.begIdle = 1.5 + Math.random() * 2.5; a.begBusy = .4 + Math.random() * .6; p.ix = p.iy = 0; return; }
+  return begAiStep0(m, k, dt);
+};
 </script>
 </body>
 </html>
