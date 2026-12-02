@@ -1325,6 +1325,8 @@ body.rp #vicT{visibility:hidden}
 #plOn .note{margin:10px 0 12px;color:#e6edf7;font-size:13px}
 #plOn .go{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 #plOn .go .big{height:56px;padding:0 34px}
+#onAskG{position:fixed;inset:0;z-index:60}#onAskG .sheet{position:relative;overflow:hidden;background:linear-gradient(180deg,#141f37f7,#0a0f1cf7);border:1px solid #ffffff1c;border-radius:24px;box-shadow:0 34px 90px #000e}#onAskG .big{min-height:0}#onAskG .two .big{height:64px;padding:0 10px}#onAskG .big strong{font-size:22px}
+#plOn .prof{display:flex;gap:16px;align-items:center;text-align:left;padding:10px 4px 6px}#plOn .prof img{width:110px;height:110px;flex:none}#plOn .prof b{display:block;font-size:24px}#plOn .prof span{display:block;color:#b9c4d8;font-size:15px;margin-top:3px}
 #onAsk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#020409c0;z-index:5}
 #onAsk .sheet{width:min(440px,calc(100% - 32px));padding:24px 26px 22px;text-align:center}
 #onAsk img{width:110px;height:110px}
@@ -12807,7 +12809,17 @@ const OL = { on: false, id: "", links: [], peers: {}, seen: new Map(), seq: 0, b
 function netUp() { return OL.links.some(l => l.up); }
 function netPub(topic, obj) { obj.from = OL.id; obj.n = ++OL.seq; const s = JSON.stringify(obj); for (const l of OL.links) l.pub(NET_P + topic, s); }
 function netDM(to, obj) { netPub("u/" + to, obj); }
-function netHello() { if (OL.on) netPub("lobby", { t: "hi", name: PLS.name, ch: PLS.me, lv: netLevel(PLS.onWins), sk: PLS.wear[PLS.me] || "classic", fv: favStad() || "", busy: !!(OL.busy || OL.s) }); }
+/* EVERYONE IS FINDABLE (2 Dec 2026: "if anyone is online playing any type of game ... you can still see their profile and ask to play
+   against them"). The lobby opens as soon as the game has your profile and stays open on every screen. Each hello says what you
+   are doing (dg): in the menus, against an AI, against a friend, or in an online match. Only an online match makes you busy. */
+function netDoing() {
+  if (OL.s) return "online";
+  if (!game || game.mode === "demo" || game.state === "end" || !game.hum) return "menus";
+  const n = game.hum.filter(h => h !== null && h !== undefined).length;
+  return n >= 2 ? "friend" : n === 1 ? "ai" : "menus";
+}
+const NET_DOING = { menus: "Looking around", ai: "Playing against an AI", friend: "Playing a friend", online: "In an online match" };
+function netHello() { if (OL.on && PLS) netPub("lobby", { t: "hi", name: PLS.name, ch: PLS.me, lv: netLevel(PLS.onWins), cl: plLevel(PLS.me), sk: PLS.wear[PLS.me] || "classic", fv: favStad() || "", dg: netDoing(), busy: !!(OL.busy || OL.s) }); }
 function netStart() {
   if (OL.on) return; OL.on = true; OL.id = netId(); OL.peers = {}; OL.seen.clear();
   const will = [NET_P + "lobby", JSON.stringify({ t: "bye", from: OL.id, n: 0 })];
@@ -12827,7 +12839,7 @@ function netMsg(topic, text) {
   if (!m || typeof m !== "object" || m.from === OL.id || typeof m.from !== "string") return;
   const key = m.from + ":" + m.n; if (m.n && OL.seen.has(key)) return; if (m.n) OL.seen.set(key, 1);   // the same message comes once from every message server
   if (topic === NET_P + "lobby") {
-    if (m.t === "hi") { OL.peers[m.from] = { name: netName(m.name), ch: netChar(m.ch), lv: clamp(Math.floor(+m.lv) || 1, 1, 999), sk: /^(classic|d2|d3)$/.test(m.sk) ? m.sk : "classic", fv: VS_ALL.includes(m.fv) ? m.fv : "", busy: !!m.busy, at: Date.now() }; plOnList(); }
+    if (m.t === "hi") { OL.peers[m.from] = { name: netName(m.name), ch: netChar(m.ch), lv: clamp(Math.floor(+m.lv) || 1, 1, 999), sk: /^(classic|d2|d3)$/.test(m.sk) ? m.sk : "classic", fv: VS_ALL.includes(m.fv) ? m.fv : "", busy: !!m.busy, dg: NET_DOING[m.dg] ? m.dg : (m.busy ? "online" : "menus"), cl: clamp(Math.floor(+m.cl) || 1, 1, 3), at: Date.now() }; plOnList(); }
     else if (m.t === "bye") { delete OL.peers[m.from]; plOnList(); if (OL.s && OL.s.peer === m.from) netLost(); if (OL.ask && OL.ask.from === m.from) netAskEnd(); if (OL.wait && OL.wait.to === m.from) { netWaitEnd(); notice("Request cancelled", "They left", "#ffb23c"); } }
     return;
   }
@@ -12852,16 +12864,17 @@ function netWaitEnd() { if (OL.wait) clearInterval(OL.wait.tm); OL.wait = null; 
 function netCancel() { if (OL.wait) netDM(OL.wait.to, { t: "cancel", rid: OL.wait.rid, name: PLS.name }); netWaitEnd(); plOnList(); }
 function netGotReq(m) {
   const mode = NET_MODES.find(x => x[0] === m.mode) ? m.mode : "normal";
-  if (OL.s || OL.wait || OL.ask || !$("plOn")) return netDM(m.from, { t: "no", rid: m.rid, why: "busy" });
+  if (OL.s || OL.wait || OL.ask || !PLS) return netDM(m.from, { t: "no", rid: m.rid, why: "busy" });
   OL.ask = { from: m.from, rid: m.rid, mode, name: netName(m.name), ch: netChar(m.ch), until: Date.now() + 30000 };
   sfx("ding", .8); plOnAsk();
   OL.ask.tm = setInterval(() => { if (!OL.ask) return; if (Date.now() > OL.ask.until) { netDM(OL.ask.from, { t: "no", rid: OL.ask.rid }); netAskEnd(); } else plOnAsk(); }, 1000);
 }
-function netAskEnd() { if (OL.ask) clearInterval(OL.ask.tm); OL.ask = null; const a = $("onAsk"); if (a) a.remove(); }
+function netAskEnd() { if (OL.ask) clearInterval(OL.ask.tm); OL.ask = null; const a = $("onAsk"); if (a) a.remove(); const g = $("onAskG"); if (g) g.remove(); }
 function netAnswer(yes) {
   const A = OL.ask; if (!A) return; netAskEnd();
   if (!yes) return netDM(A.from, { t: "no", rid: A.rid });
   netDM(A.from, { t: "ok", rid: A.rid, name: PLS.name, ch: PLS.me });
+  if (game && game.mode !== "demo" && game.state !== "end" && !(game.o && game.o.net)) { paused = true; notice("Connecting", "Starting your online match with " + A.name, "#7dffa6"); }
   netSession(false, A.from, A.rid, A.mode, [A.ch, PLS.me], [A.name, PLS.name]);
 }
 
@@ -12923,7 +12936,7 @@ function netLost() {
 /* ---------- the match ---------- */
 const netKind = c => (c === "champion" ? "player" : c);
 function netKick(S) {
-  plOnClose(false); plDress = false; plFlushPor(); hideCard(); show("pl", false); show("home", false);
+  show("pause", false); paused = false; plOnClose(false); plDress = false; plFlushPor(); hideCard(); show("pl", false); show("home", false);
   const role = S.host ? "host" : "guest", k = kickoff;
   kickoff = function (o, a, b) {
     kickoff = k;
@@ -13123,7 +13136,7 @@ function plOnline() {
     <p class="note">Only your name and character are shared. Matches are 1 v 1 with the keyboard.</p>
     <div class="go"><button class="big old" id="onBack"><strong>Back</strong></button></div>
   </div>`;
-  $("onBack").onclick = () => { sfx("tick", .5); plOnClose(true); plHome(); };
+  $("onBack").onclick = () => { sfx("tick", .5); plOnClose(false); plHome(); };
   OL.pick = null; OL.slowShown = false; netStart(); plOnList();
 }
 function plOnClose(stop) { const R = $("plOn"); if (R) R.remove(); if (stop) netStop(); }
@@ -13137,17 +13150,18 @@ function plOnList() {
     L.innerHTML = `<div class="empty">Waiting for <b>${plEsc(P.name)}</b> to accept · ${plEsc((NET_MODES.find(x => x[0] === OL.wait.mode) || [0, ""])[1])} · ${s}s</div><div class="go"><button class="big old" id="onCancel"><strong>Cancel</strong></button></div>`;
     $("onCancel").onclick = netCancel; return; }
   if (OL.pick && OL.peers[OL.pick]) { const P = OL.peers[OL.pick];
-    L.innerHTML = `<div class="empty">Play <b>${plEsc(P.name)}</b> (${plEsc(CHARS[P.ch].name)}): pick the game mode</div><div class="modes">${NET_MODES.map(([k, n]) => `<button class="mode" data-m="${k}">${n}</button>`).join("")}</div><div class="go"><button class="big old" id="onNo"><strong>Back</strong></button></div>`;
+    L.innerHTML = `<div class="prof">${plImg(plPuck(P.ch, P.sk || "classic", 110))}<div><b>${plEsc(P.name)}</b><span>${plEsc(CHARS[P.ch].name)} · ${plEsc(POWERS[P.ch] ? POWERS[P.ch].name : "")}</span><span>Character level ${P.cl || 1} · Online level ${P.lv || 1}</span><span>${plEsc(NET_DOING[P.dg] || NET_DOING.menus)}${P.fv && worldOf(P.fv) && worldOf(P.fv).name ? " · Favourite stadium: " + plEsc(worldOf(P.fv).name) : ""}</span></div></div><div class="empty">Ask <b>${plEsc(P.name)}</b> to play: pick the game mode</div><div class="modes">${NET_MODES.map(([k, n]) => `<button class="mode" data-m="${k}">${n}</button>`).join("")}</div><div class="go"><button class="big old" id="onNo"><strong>Back</strong></button></div>`;
     plOn(L, ".mode", el => { const to = OL.pick; OL.pick = null; netSend(to, el.dataset.m); });
     $("onNo").onclick = () => { OL.pick = null; plOnList(); }; return; }
   OL.pick = null;
-  L.innerHTML = ids.length ? ids.map(id => { const P = OL.peers[id]; return `<div class="row${P.busy ? " busy" : ""}">${plImg(plPuck(P.ch, P.sk || "classic", 64))}<div class="nm">${plEsc(P.name)}<span>${plEsc(CHARS[P.ch].name)} · Online level ${P.lv || 1}${P.busy ? " · in a match" : ""}</span></div><button class="big new" data-id="${id}"${P.busy ? " disabled" : ""}><strong>Play</strong></button></div>`; }).join("")
-    : `<div class="empty">${up ? "Nobody else is on the Online page right now. Leave this open: anyone who comes in shows up here. Or open the game on another computer to try it." : "…"}</div>`;
+  L.innerHTML = ids.length ? ids.map(id => { const P = OL.peers[id], on = P.dg === "online"; return `<div class="row${on ? " busy" : ""}">${plImg(plPuck(P.ch, P.sk || "classic", 64))}<div class="nm">${plEsc(P.name)}<span>${plEsc(CHARS[P.ch].name)} · Online level ${P.lv || 1} · ${plEsc(NET_DOING[P.dg] || NET_DOING.menus)}</span></div><button class="big new" data-id="${id}"${on ? " disabled" : ""}><strong>${on ? "Busy" : "Profile"}</strong></button></div>`; }).join("")
+    : `<div class="empty">${up ? "Nobody else has the game open right now. Anyone who opens it shows up here, whatever they are playing." : "…"}</div>`;
   plOn(L, ".row .big", el => { OL.pick = el.dataset.id; plOnList(); });
 }
 setInterval(() => { if (OL.on && !netUp() && $("plOn")) { OL.slowShown = true; plOnList(); } }, 8000);
 function plOnAsk() {
-  const A = OL.ask, R = $("plOn"); if (!A || !R) return;
+  const A = OL.ask; if (!A) return;
+  let R = $("plOn"); if (!R) { R = $("onAskG"); if (!R) { R = document.createElement("div"); R.id = "onAskG"; document.body.append(R); } }
   const s = Math.max(0, Math.ceil((A.until - Date.now()) / 1000)), words = `${plEsc((NET_MODES.find(x => x[0] === A.mode) || [0, "Normal"])[1])} · ${plEsc(CHARS[A.ch].name)} against your ${plEsc(CHARS[PLS.me].name)} · ${s}s`;
   let d = $("onAsk");
   if (d && d.dataset.rid === String(A.rid)) { const p = $("onAskP"); if (p) p.innerHTML = words; return; }   /* built once; only the seconds change (it used to be rebuilt, and so to pop in again, every second) */
@@ -13159,7 +13173,9 @@ function plOnAsk() {
 }
 /* the home screen's PLAY ONLINE button opens it; leaving Puck Legends' screens for Home closes the lobby */
 { const r0 = plHomeR; plHomeR = function () { r0(); const b = $("plOnlineB"); if (b) b.onclick = () => { sfx("tick", .5); plOnline(); }; }; }
-{ const h0 = plHome; plHome = function (page) { if (OL.on && !OL.s) plOnClose(true); return h0(page); }; goHome = plHome; }
+{ const h0 = plHome; plHome = function (page) { if (OL.on && !OL.s) plOnClose(false); return h0(page); }; goHome = plHome; }
+/* open the lobby as soon as there is a profile, and keep it open (it comes back by itself if it was closed) */
+setInterval(() => { if (PLS && !OL.on) netStart(); }, 3000);
 addEventListener("beforeunload", () => { if (OL.s) netOut({ t: "quit" }, false); if (OL.on) netPub("lobby", { t: "bye" }); });
 
 /* ==========================================================================
@@ -13304,6 +13320,37 @@ aiStep = function (m, k, dt) {
   if (a.begIdle < -a.begBusy) { a.begIdle = 1.5 + Math.random() * 2.5; a.begBusy = .4 + Math.random() * .6; p.ix = p.iy = 0; return; }
   return begAiStep0(m, k, dt);
 };
+/* ==========================================================================
+   SECRET CODES (2 Dec 2026: "add codes into the game ... free stuff ... make only 10 codes"). Settings > Codes. Ten codes, each
+   once per player. Only a scrambled fingerprint of each code is in this file, so reading the page does not give them away.
+   ========================================================================== */
+const CODE_GIFTS = {"26d07huju6s":"champion","c7rl26rtry":"allchars","13nrlwddw1f":"infcoins","qqore6hbj1":"coins10k","rz146gk088":"maxlevel","m46h1ll3dl":"allskins","n1fz9p6y2v":"blaze","2aoi86tio8x":"frost","26nanxzy6kk":"tempest","zhst55me81":"onlinelv"};
+function codeHash(str, seed = 7) { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0; i < str.length; i++) { const ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); }
+const codeOwn = k => { if (CHARS[k] && !PLS.owned.includes(k)) PLS.owned.push(k); };
+const CODE_DO = {
+  champion: () => { codeOwn("champion"); return ["Free Champion", "The Champion is yours"]; },
+  blaze: () => { codeOwn("red"); return ["Free Blaze", "Blaze is yours"]; },
+  frost: () => { codeOwn("blue"); return ["Free Frost", "Frost is yours"]; },
+  tempest: () => { codeOwn("tempest"); return ["Free Tempest", "Tempest is yours"]; },
+  allchars: () => { for (const c of PL_CH) codeOwn(c.key); return ["Every character", "All the characters are unlocked"]; },
+  infcoins: () => { PLS.inf = true; PLS.coins = 999999999; return ["Infinite coins", "Your coins never run out"]; },
+  coins10k: () => { PLS.coins += 10000; return ["10,000 coins", "Added to your coins"]; },
+  maxlevel: () => { PL_SKIP = true; store.set("faa4_skiplv", "1"); return ["Level skip", "Every character is at the top level"]; },
+  allskins: () => { for (const c of PL_CH) { const a = PLS.skins[c.key] || (PLS.skins[c.key] = []); for (const d of ["d2", "d3"]) if (!a.includes(d)) a.push(d); } return ["Every skin", "All the skins are unlocked"]; },
+  onlinelv: () => { PLS.onWins = (PLS.onWins || 0) + 50; return ["Online level up", "50 online wins added to your record"]; }
+};
+function codeRedeem() {
+  if (typeof PLS === "undefined" || !PLS) return toast("Make a player first", "Codes are for your player", "#ffb23c");
+  const t = prompt("Enter a code"); if (t === null) return;
+  const h = codeHash(t.toUpperCase().replace(/[^A-Z0-9]/g, "")), g = CODE_GIFTS[h];
+  if (!g) { sfx("wall", .6); return toast("That code doesn't work", "Check the letters and try again", "#ff6a6a"); }
+  PLS.codes = PLS.codes || [];
+  if (PLS.codes.includes(h)) return toast("Already used", "Each code works once", "#ffb23c");
+  const [a, b] = CODE_DO[g](); PLS.codes.push(h); plSave(); sfx("unlock"); toast(a, b, "#7dffa6");
+  if (!$("pl").classList.contains("hidden") && $("plHome")) try { plHomeR(); } catch (e) { }
+}
+setInterval(() => { if (typeof PLS !== "undefined" && PLS && PLS.inf && PLS.coins < 999999999) { PLS.coins = 999999999; plSave(); } }, 1500);
+{ const g = $("usGrid"); if (g) { const x = document.createElement("button"); x.className = "hubbtn"; x.id = "usCode"; x.innerHTML = "<b>Codes</b><span>Got a code? Type it in for free stuff</span>"; x.onclick = codeRedeem; g.append(x); } }
 </script>
 </body>
 </html>
