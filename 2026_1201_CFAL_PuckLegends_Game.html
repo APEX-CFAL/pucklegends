@@ -1326,6 +1326,11 @@ body.rp #vicT{visibility:hidden}
 #plOn .go{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 #plOn .go .big{height:56px;padding:0 34px}
 #onAskG{position:fixed;inset:0;z-index:60}#onAskG .sheet{position:relative;overflow:hidden;background:linear-gradient(180deg,#141f37f7,#0a0f1cf7);border:1px solid #ffffff1c;border-radius:24px;box-shadow:0 34px 90px #000e}#onAskG .big{min-height:0}#onAskG .two .big{height:64px;padding:0 10px}#onAskG .big strong{font-size:22px}
+#plOn .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}#plOn .acts .big{height:56px;padding:0 10px}#plOn .acts .big strong{font-size:19px}#plOn .acts .big:disabled{opacity:.45}
+#plOn .chat{display:flex;flex-direction:column;gap:6px;max-height:300px;min-height:160px;overflow-y:auto;padding:10px;background:#0006;border-radius:14px;margin:6px 0}#plOn .chat .msg{max-width:78%;padding:7px 11px;border-radius:12px;background:#ffffff1a;color:#e8eefa;font-size:15px;text-align:left;word-wrap:break-word;align-self:flex-start}#plOn .chat .msg.me{align-self:flex-end;background:#2f7d4f}#plOn .chat .none{color:#9aa6bb;font-size:14px;margin:auto}
+#plOn .say{display:flex;gap:8px}#plOn .say input{flex:1;min-width:0;padding:12px 14px;border-radius:12px;border:1px solid #ffffff33;background:#0b1220;color:#fff;font-size:16px}#plOn .say .big{height:50px;padding:0 18px}#plOn .say .big strong{font-size:17px}#plOn .warn{color:#9aa6bb;font-size:12.5px;margin:2px 0 6px}
+body.wt #netEm,body.wt #bPause,body.wt #netBadge{display:none!important}
+#wtBar{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:70;display:flex;gap:12px;align-items:center;padding:8px 10px 8px 16px;border-radius:14px;background:#0b1220e6;border:1px solid #ffffff2a;color:#fff;font:600 15px system-ui,sans-serif}#wtBar button{border:0;border-radius:10px;padding:8px 14px;font:700 14px system-ui,sans-serif;background:#fff;color:#0b1220;cursor:pointer}
 #plOn .prof{display:flex;gap:16px;align-items:center;text-align:left;padding:10px 4px 6px}#plOn .prof img{width:110px;height:110px;flex:none}#plOn .prof b{display:block;font-size:24px}#plOn .prof span{display:block;color:#b9c4d8;font-size:15px;margin-top:3px}
 #onAsk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#020409c0;z-index:5}
 #onAsk .sheet{width:min(440px,calc(100% - 32px));padding:24px 26px 22px;text-align:center}
@@ -12800,6 +12805,7 @@ class NetLink {
   raw(p) { if (this.ws && this.ws.readyState === 1) this.ws.send(p); }
   sendSub(t) { this.pid = (this.pid % 60000) + 1; this.raw(mqPacket(0x82, mqJoin([new Uint8Array([this.pid >> 8, this.pid & 255]), mqBytes(t), new Uint8Array([0])]))); }
   sub(t) { this.subs.add(t); if (this.up) this.sendSub(t); }
+  unsub(t) { if (!this.subs.delete(t) || !this.up) return; this.pid = (this.pid % 60000) + 1; this.raw(mqPacket(0xa2, mqJoin([new Uint8Array([this.pid >> 8, this.pid & 255]), mqBytes(t)]))); }
   pub(t, s) { if (this.up) this.raw(mqPacket(0x30, mqJoin([mqBytes(t), NET_TE.encode(s)]))); }
   close() { this.dead = true; clearTimeout(this.rt); clearInterval(this.ping); if (this.ws) { try { this.raw(new Uint8Array([0xe0, 0])); this.ws.close(); } catch (e) {} } this.ws = null; this.up = false; }
 }
@@ -12838,12 +12844,16 @@ function netMsg(topic, text) {
   let m; try { m = JSON.parse(text); } catch (e) { return; }
   if (!m || typeof m !== "object" || m.from === OL.id || typeof m.from !== "string") return;
   const key = m.from + ":" + m.n; if (m.n && OL.seen.has(key)) return; if (m.n) OL.seen.set(key, 1);   // the same message comes once from every message server
+  if (topic.startsWith(NET_P + "w/")) return wtGot(topic.slice(NET_P.length + 2), m);
   if (topic === NET_P + "lobby") {
     if (m.t === "hi") { OL.peers[m.from] = { name: netName(m.name), ch: netChar(m.ch), lv: clamp(Math.floor(+m.lv) || 1, 1, 999), sk: /^(classic|d2|d3)$/.test(m.sk) ? m.sk : "classic", fv: VS_ALL.includes(m.fv) ? m.fv : "", busy: !!m.busy, dg: NET_DOING[m.dg] ? m.dg : (m.busy ? "online" : "menus"), cl: clamp(Math.floor(+m.cl) || 1, 1, 3), at: Date.now() }; plOnList(); }
     else if (m.t === "bye") { delete OL.peers[m.from]; plOnList(); if (OL.s && OL.s.peer === m.from) netLost(); if (OL.ask && OL.ask.from === m.from) netAskEnd(); if (OL.wait && OL.wait.to === m.from) { netWaitEnd(); notice("Request cancelled", "They left", "#ffb23c"); } }
     return;
   }
   /* to me */
+  if (m.t === "chat") return chatGot(m);
+  if (m.t === "watch" || m.t === "unwatch") return wtAsked(m);
+  if (m.t === "wgo") return wtRedirect(m);
   if (m.t === "req") return netGotReq(m);
   if (m.t === "cancel") { if (OL.ask && OL.ask.rid === m.rid) { netAskEnd(); notice("Request cancelled", netName(m.name) + " changed their mind", "#ffb23c"); } return; }
   if (m.t === "no") { if (OL.wait && OL.wait.rid === m.rid) { netWaitEnd(); plOnList(); notice("Not this time", (OL.peers[m.from] || { name: "They" }).name + (m.why === "busy" ? " is busy" : " said no"), "#ffb23c"); } return; }
@@ -13144,17 +13154,22 @@ function plOnBusy(text) { const L = $("onList"); if (L) L.innerHTML = `<div clas
 function plOnList() {
   const L = $("onList"), st = $("onSt"); if (!L) return;
   if (OL.s) return;
+  if (typeof WT !== "undefined" && WT) { L.innerHTML = `<div class="empty">${plEsc(WT.msg || "Waiting for " + WT.name + "'s match…")}</div><div class="go"><button class="big old" id="wtCancel"><strong>Cancel</strong></button></div>`; $("wtCancel").onclick = () => { wtStop(true); plOnList(); }; return; }
   const up = netUp(), ids = Object.keys(OL.peers).sort((a, b) => OL.peers[a].name.localeCompare(OL.peers[b].name));
   st.textContent = !up ? (OL.slowShown ? "Can't reach the online servers. Check the internet, then press Back and try again." : "Connecting to the online servers…") : ids.length ? `Online · ${ids.length} other player${ids.length > 1 ? "s" : ""} here` : "Online · nobody else here yet";
   if (OL.wait) { const P = OL.peers[OL.wait.to] || { name: "them" }, s = Math.max(0, Math.ceil((OL.wait.until - Date.now()) / 1000));
     L.innerHTML = `<div class="empty">Waiting for <b>${plEsc(P.name)}</b> to accept · ${plEsc((NET_MODES.find(x => x[0] === OL.wait.mode) || [0, ""])[1])} · ${s}s</div><div class="go"><button class="big old" id="onCancel"><strong>Cancel</strong></button></div>`;
     $("onCancel").onclick = netCancel; return; }
+  if (OL.chatWith && OL.peers[OL.chatWith]) return chatView(L);
+  OL.chatWith = null;
   if (OL.pick && OL.peers[OL.pick]) { const P = OL.peers[OL.pick];
-    L.innerHTML = `<div class="prof">${plImg(plPuck(P.ch, P.sk || "classic", 110))}<div><b>${plEsc(P.name)}</b><span>${plEsc(CHARS[P.ch].name)} · ${plEsc(POWERS[P.ch] ? POWERS[P.ch].name : "")}</span><span>Character level ${P.cl || 1} · Online level ${P.lv || 1}</span><span>${plEsc(NET_DOING[P.dg] || NET_DOING.menus)}${P.fv && worldOf(P.fv) && worldOf(P.fv).name ? " · Favourite stadium: " + plEsc(worldOf(P.fv).name) : ""}</span></div></div><div class="empty">Ask <b>${plEsc(P.name)}</b> to play: pick the game mode</div><div class="modes">${NET_MODES.map(([k, n]) => `<button class="mode" data-m="${k}">${n}</button>`).join("")}</div><div class="go"><button class="big old" id="onNo"><strong>Back</strong></button></div>`;
+    L.innerHTML = `<div class="prof">${plImg(plPuck(P.ch, P.sk || "classic", 110))}<div><b>${plEsc(P.name)}</b><span>${plEsc(CHARS[P.ch].name)} · ${plEsc(POWERS[P.ch] ? POWERS[P.ch].name : "")}</span><span>Character level ${P.cl || 1} · Online level ${P.lv || 1}</span><span>${plEsc(NET_DOING[P.dg] || NET_DOING.menus)}${P.fv && worldOf(P.fv) && worldOf(P.fv).name ? " · Favourite stadium: " + plEsc(worldOf(P.fv).name) : ""}</span></div></div><div class="acts"><button class="big old" id="onChat"><strong>Chat${chatUnread(OL.pick) ? " (" + chatUnread(OL.pick) + ")" : ""}</strong></button><button class="big old" id="onWatch"${P.dg === "menus" ? " disabled" : ""}><strong>${P.dg === "menus" ? "No match to watch" : "Watch match"}</strong></button></div>${P.dg === "online" ? `<div class="empty">${plEsc(P.name)} is in an online match: you can watch it or chat.</div>` : `<div class="empty">Ask <b>${plEsc(P.name)}</b> to play: pick the game mode</div><div class="modes">${NET_MODES.map(([k, n]) => `<button class="mode" data-m="${k}">${n}</button>`).join("")}</div>`}<div class="go"><button class="big old" id="onNo"><strong>Back</strong></button></div>`;
     plOn(L, ".mode", el => { const to = OL.pick; OL.pick = null; netSend(to, el.dataset.m); });
-    $("onNo").onclick = () => { OL.pick = null; plOnList(); }; return; }
+    $("onNo").onclick = () => { OL.pick = null; plOnList(); };
+    $("onChat").onclick = () => { OL.chatWith = OL.pick; plOnList(); };
+    $("onWatch").onclick = () => { if (P.dg !== "menus") wtStart(OL.pick); }; return; }
   OL.pick = null;
-  L.innerHTML = ids.length ? ids.map(id => { const P = OL.peers[id], on = P.dg === "online"; return `<div class="row${on ? " busy" : ""}">${plImg(plPuck(P.ch, P.sk || "classic", 64))}<div class="nm">${plEsc(P.name)}<span>${plEsc(CHARS[P.ch].name)} · Online level ${P.lv || 1} · ${plEsc(NET_DOING[P.dg] || NET_DOING.menus)}</span></div><button class="big new" data-id="${id}"${on ? " disabled" : ""}><strong>${on ? "Busy" : "Profile"}</strong></button></div>`; }).join("")
+  L.innerHTML = ids.length ? ids.map(id => { const P = OL.peers[id], on = P.dg === "online"; return `<div class="row${on ? " busy" : ""}">${plImg(plPuck(P.ch, P.sk || "classic", 64))}<div class="nm">${plEsc(P.name)}<span>${plEsc(CHARS[P.ch].name)} · Online level ${P.lv || 1} · ${plEsc(NET_DOING[P.dg] || NET_DOING.menus)}</span></div><button class="big new" data-id="${id}"><strong>Profile${chatUnread(id) ? " · " + chatUnread(id) + " new" : ""}</strong></button></div>`; }).join("")
     : `<div class="empty">${up ? "Nobody else has the game open right now. Anyone who opens it shows up here, whatever they are playing." : "…"}</div>`;
   plOn(L, ".row .big", el => { OL.pick = el.dataset.id; plOnList(); });
 }
@@ -13351,6 +13366,161 @@ function codeRedeem() {
 }
 setInterval(() => { if (typeof PLS !== "undefined" && PLS && PLS.inf && PLS.coins < 999999999) { PLS.coins = 999999999; plSave(); } }, 1500);
 { const g = $("usGrid"); if (g) { const x = document.createElement("button"); x.className = "hubbtn"; x.id = "usCode"; x.innerHTML = "<b>Codes</b><span>Got a code? Type it in for free stuff</span>"; x.onclick = codeRedeem; g.append(x); } }
+/* ==========================================================================
+   CHAT AND WATCHING (3 Dec 2026: "add an option to chat and view a player's match").
+   CHAT: open a player's profile on the Online page, then Chat. Messages go straight to that player (their own topic), up to
+   120 letters, at most one a second. Rude words are hidden. A message that arrives while the chat is closed pops up anywhere.
+   Block stops a player's messages for good (kept in faa4_block). They travel through public servers, so the page says so.
+   WATCHING: Watch match on a profile. The watcher asks every 3 s ("watch"); while anyone asks, the player's browser sends a
+   picture of its match 10 times a second on its own watch topic (w/<id>), whatever the match is: against an AI, a friend, or
+   online (the guest of an online match sends the watcher on to the host, whose browser runs the match). The watcher's
+   screen shows it the way an online guest does, with no keys. The player is told someone is watching.
+   ========================================================================== */
+OL.chat = {}; OL.chatWith = null; OL.chatAt = 0;
+let OL_BLOCK = new Set(); try { OL_BLOCK = new Set(JSON.parse(store.get("faa4_block") || "[]")); } catch (e) { }
+const CHAT_BAD = /\b(fuck\w*|shit\w*|bitch\w*|bastard\w*|asshole\w*|dick\w*|cunt\w*|whore\w*|slut\w*|nigg\w*|fag\w*|retard\w*|porn\w*|sex\w*|kys|kill yourself)\b/gi;
+const chatClean = t => String(t || "").replace(/[\u0000-\u001f<>]/g, "").slice(0, 120).replace(CHAT_BAD, w => "*".repeat(w.length)).trim();
+const chatLog = id => OL.chat[id] || (OL.chat[id] = { list: [], unread: 0, times: [] });
+const chatUnread = id => (OL.chat[id] ? OL.chat[id].unread : 0);
+function chatGot(m) {
+  if (OL_BLOCK.has(m.from) || OL_BLOCK.has("n:" + netName(m.name))) return;
+  const txt = chatClean(m.txt); if (!txt) return;
+  const C = chatLog(m.from), now = Date.now(); C.times = C.times.filter(t => now - t < 5000); if (C.times.length >= 5) return; C.times.push(now);   // flooding is dropped
+  C.list.push({ me: false, txt }); if (C.list.length > 60) C.list.shift();
+  const P = OL.peers[m.from], who = P ? P.name : netName(m.name);
+  if (OL.chatWith === m.from && $("plOn")) { plOnList(); return; }
+  C.unread++; sfx("ding", .5); notice(who + " says", txt.length > 70 ? txt.slice(0, 70) + "…" : txt, "#7dd3ff");
+  if ($("plOn") && !OL.pick && !OL.chatWith) plOnList();
+}
+function chatSend(id, raw) {
+  const txt = chatClean(raw); if (!txt) return false;
+  const now = Date.now(); if (now - OL.chatAt < 1000) { notice("Slow down", "One message a second", "#ffb23c"); return false; } OL.chatAt = now;
+  netDM(id, { t: "chat", txt, name: PLS.name }); const C = chatLog(id); C.list.push({ me: true, txt }); if (C.list.length > 60) C.list.shift(); return true;
+}
+function chatView(L) {
+  const id = OL.chatWith, P = OL.peers[id], C = chatLog(id); C.unread = 0;
+  const msgs = C.list.length ? C.list.map(x => `<div class="msg${x.me ? " me" : ""}">${plEsc(x.txt)}</div>`).join("") : `<div class="none">Say hi to ${plEsc(P.name)}</div>`;
+  L.innerHTML = `<div class="empty">Chat with <b>${plEsc(P.name)}</b> · ${plEsc(NET_DOING[P.dg] || NET_DOING.menus)}</div><div class="chat" id="chatBox">${msgs}</div>
+    <div class="say"><input id="chatIn" maxlength="120" placeholder="Type a message" autocomplete="off"><button class="big new" id="chatGo"><strong>Send</strong></button></div>
+    <p class="warn">Chats go through public servers. Never share your real name, school, address or phone number.</p>
+    <div class="acts"><button class="big old" id="chatBack"><strong>Back</strong></button><button class="big old" id="chatBlock"><strong>Block</strong></button></div>`;
+  const box = $("chatBox"); box.scrollTop = box.scrollHeight;
+  const inp = $("chatIn"), go = () => { if (chatSend(id, inp.value)) { inp.value = ""; plOnList(); setTimeout(() => { const i = $("chatIn"); if (i) i.focus(); }, 0); } };
+  $("chatGo").onclick = go; inp.onkeydown = e => { e.stopPropagation(); if (e.key === "Enter") go(); };
+  $("chatBack").onclick = () => { OL.chatWith = null; plOnList(); };
+  $("chatBlock").onclick = () => { OL_BLOCK.add(id); OL_BLOCK.add("n:" + P.name); store.set("faa4_block", JSON.stringify([...OL_BLOCK])); delete OL.chat[id]; OL.chatWith = null; OL.pick = null; notice("Blocked", P.name + " can't message you any more", "#ffb23c"); plOnList(); };
+  setTimeout(() => { const i = $("chatIn"); if (i && document.activeElement !== i) i.focus(); }, 0);
+}
+/* someone pressing keys in the chat box must not move the puck or open things */
+addEventListener("keydown", e => { if (e.target && e.target.id === "chatIn") e.stopImmediatePropagation(); }, true);
+
+/* ---------- watching: the player's side ---------- */
+const WT_OUT = { who: new Map(), f: 0, told: new Set() };
+const wtGid = m => m.wtGid || (m.wtGid = netId());
+function wtAsked(m) {
+  if (m.t === "unwatch") { WT_OUT.who.delete(m.from); return; }
+  if (OL_BLOCK.has(m.from)) return;
+  if (game && game.o && game.o.net === "guest" && OL.s) return netDM(m.from, { t: "wgo", to: OL.s.peer });   // the host runs this match
+  if (!WT_OUT.who.has(m.from) && !WT_OUT.told.has(m.from)) { WT_OUT.told.add(m.from); notice((OL.peers[m.from] || { name: netName(m.name) }).name + " is watching", "Your match is being watched", "#7dd3ff"); }
+  WT_OUT.who.set(m.from, Date.now());
+}
+function wtChars(m) {
+  return [0, 1].map(i => { const sk = m.o && m.o.skins && m.o.skins[i]; if (typeof sk === "string" && CHARS[sk] && POWERS[sk]) return sk; try { const k = vsChar(m.o.kinds[i]); if (CHARS[k] && POWERS[k]) return k; } catch (e) { } return "wind"; });
+}
+function wtNames(m, ch) {
+  if (m.o && Array.isArray(m.o.names) && m.o.net) return m.o.names.slice(0, 2).map(netName);
+  const hum = (m.hum || []).map(h => h !== null && h !== undefined), two = hum.filter(Boolean).length >= 2;
+  return [0, 1].map(i => hum[i] ? (two ? (i === 0 ? netName(PLS.name) : netName(PLS.name) + "'s friend") : netName(PLS.name)) : CHARS[ch[i]].name + " (AI)");
+}
+setInterval(() => {
+  if (!OL.on || !WT_OUT.who.size) return;
+  const now = Date.now(); for (const [k, t] of WT_OUT.who) if (now - t > 8000) WT_OUT.who.delete(k);
+  if (!WT_OUT.who.size) return;
+  const m = game, topic = "w/" + OL.id;
+  if (!m || m.mode === "demo" || !m.w || m.w.pl.length !== 2 || (m.o && m.o.net === "guest")) { if (WT_OUT.f++ % 10 === 0) netPub(topic, { t: "idle" }); return; }
+  const d = { t: "s", g: wtGid(m), f: ++WT_OUT.f, st: m.state, tm: Math.round(m.time * 100) / 100, sc: m.score.slice(), gd: !!m.golden, wn: m.winner, sn: Math.round((m.since || 0) * 100) / 100, gl: m.s.goals, ts: m.s.time, ts2: m.tState, p: m.w.pl.map(netNums), b: netNums(m.w.ball), vn: m.venue };
+  if (WT_OUT.f % 10 === 1) { const ch = wtChars(m); d.info = { chars: ch, names: wtNames(m, ch), mode: NET_MODES.find(x => x[0] === m.o.size) ? m.o.size : "normal" }; d.c = JSON.stringify(netNums(m.c)); const o = netState(m.o); if (o.length < 8000) d.o = o; }
+  netPub(topic, d);
+}, 100);
+
+/* ---------- watching: the watcher's side ---------- */
+let WT = null;   // { id, name, gid, snap, snapAt, fresh, p, b, own, ended, ask }
+function wtStart(id) {
+  if (OL.s || OL.wait) return notice("Finish your match first", "You can watch after it", "#ffb23c");
+  wtStop(true);
+  const P = OL.peers[id]; if (!P) return;
+  WT = { id, name: P.name, gid: null, snap: null, snapAt: 0, fresh: false, own: false, ended: false, last: Date.now() };
+  for (const l of OL.links) l.sub(NET_P + "w/" + id);
+  const ask = () => { if (WT && WT.id === id) netDM(id, { t: "watch", name: PLS.name }); };
+  ask(); WT.ask = setInterval(ask, 3000);
+  WT.dead = setInterval(() => { if (WT && Date.now() - WT.last > 10000) { const n = WT.name; wtStop(); card({ kick: "Watching", title: "Can't see the match", text: n + "'s match isn't coming through. They may have left.", pucks: ["you"], buttons: [["Online list", plOnline], ["Home", plHome, 1]] }); } }, 2000);
+  plOnList();
+}
+function wtStop(quiet) {
+  if (!WT) return; const W = WT; WT = null;
+  clearInterval(W.ask); clearInterval(W.dead);
+  netDM(W.id, { t: "unwatch" }); for (const l of OL.links) l.unsub(NET_P + "w/" + W.id);
+  const b = $("wtBar"); if (b) b.remove(); document.body.classList.remove("wt");
+  if (game && game.o && game.o.net === "watch") { game.state = "end"; if (!quiet) goBehind("space"); }
+}
+function wtRedirect(m) {
+  if (!WT || WT.id !== m.from || typeof m.to !== "string") return;
+  const to = m.to; if (OL.peers[to]) wtStart(to); else { wtStop(); notice("Can't watch this one", "The other player isn't listed", "#ffb23c"); }
+}
+function wtBar() {
+  let b = $("wtBar"); if (!b) { b = document.createElement("div"); b.id = "wtBar"; document.body.append(b); }
+  b.innerHTML = `<span>Watching ${plEsc(WT.name)}</span><button id="wtChat">Chat</button><button id="wtStop">Stop watching</button>`;
+  $("wtStop").onclick = () => { const id = WT && WT.id; wtStop(); plOnline(); if (id) { OL.pick = id; plOnList(); } };
+  $("wtChat").onclick = () => { const id = WT && WT.id; wtStop(); plOnline(); if (id && OL.peers[id]) { OL.chatWith = id; plOnList(); } };
+}
+function wtKick(info) {
+  const chars = (Array.isArray(info.chars) ? info.chars : []).slice(0, 2).map(netChar); while (chars.length < 2) chars.push("wind");
+  const names = (Array.isArray(info.names) ? info.names : []).slice(0, 2).map(netName); while (names.length < 2) names.push("Player");
+  const mode = NET_MODES.find(x => x[0] === info.mode) ? info.mode : "normal";
+  plOnClose(false); plDress = false; plFlushPor(); hideCard(); show("pl", false); show("home", false); show("pause", false); paused = false;
+  const k = kickoff;
+  kickoff = function (o, a, b) {
+    kickoff = k;
+    Object.assign(o, { net: "watch", names: names.slice(), kinds: chars.map(netKind), skins: chars.slice(), crown: chars.map(c => (c === "champion" ? "champion" : null)), caps: false, vsTags: ["Watching", "Watching"], bot: null, goal: t => names[t] + " scores" });
+    return k(o, chars[0], chars[1]);
+  };
+  playFriend(mode, null, chars);
+  WT.score = null; netBadge(false); document.body.classList.add("wt"); wtBar();
+}
+function wtGot(id, d) {
+  if (!WT || id !== WT.id || !d || typeof d.t !== "string") return;
+  WT.last = Date.now();
+  if (d.t === "idle") { if (game && game.o && game.o.net === "watch" && !WT.ended) wtOver(); else if (!WT.gid) { WT.msg = WT.name + " is between matches. Their next match shows here."; plOnList(); } return; }
+  if (d.t !== "s") return;
+  if (d.g !== WT.gid) { if (!d.info) return; WT.gid = d.g; WT.ended = false; wtKick(d.info); }
+  if (!game || !game.o || game.o.net !== "watch") return;
+  if (!WT.snap || netNum(d.f, 0) > netNum(WT.snap.f, -1)) { WT.snap = d; WT.snapAt = performance.now(); WT.fresh = true; }
+}
+function wtOver() {
+  if (!WT || WT.ended) return; WT.ended = true;
+  const m = game, n = WT.name, sc = m && m.score ? m.score.join(" – ") : "";
+  card({ kick: "Watching " + n, title: "Match over", text: (sc ? "Final score " + sc + ". " : "") + "Keep watching for their next match?", pucks: ["you"], sound: "end",
+    buttons: [["Keep watching", () => { hideCard(); }], ["Online list", () => { const id = WT && WT.id; wtStop(true); plOnline(); if (id) { OL.pick = id; plOnList(); } }, 1]] });
+}
+function wtStep() {
+  const now = performance.now(), dt = Math.min(.05, (now - stepT) / 1000); stepT = now;
+  const m = game;
+  if (WT && WT.snap) {
+    const sc0 = m.score.slice();
+    netApply(m, WT, now);
+    if (WT.score && (m.score[0] > sc0[0] || m.score[1] > sc0[1])) { const t = m.score[0] > sc0[0] ? 0 : 1; netSfx0("goal"); netBanner0((m.o.names[t] || "Goal") + " scores", COL[t] || "#fff"); }
+    WT.score = m.score.slice();
+    if (m.state === "end") wtOver();
+  }
+  if (now - lastHud > 120) { hud(); lastHud = now; }
+  stepFx(dt);
+  return dt;
+}
+{ const s0 = stepGame; stepGame = function () { if (game && game.o && game.o.net === "watch") return wtStep(); return s0(); }; }
+{ const e0 = toEnd; toEnd = function () { if (game && game.o && game.o.net === "watch") return; return e0(); }; }
+/* leaving: going home or online stops watching */
+{ const h0 = plHome; plHome = function (page) { if (WT) wtStop(true); return h0(page); }; goHome = plHome; }
+addEventListener("beforeunload", () => { if (WT) netDM(WT.id, { t: "unwatch" }); });
 </script>
 </body>
 </html>
