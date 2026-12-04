@@ -2,7 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Puck Legends">
 <meta name="theme-color" content="#070b14">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%23070b14'/%3E%3Ccircle cx='32' cy='34' r='22' fill='%231b2a55'/%3E%3Ccircle cx='32' cy='30' r='22' fill='%23f4f6fb'/%3E%3Ccircle cx='32' cy='30' r='13' fill='none' stroke='%237dffe9' stroke-width='5'/%3E%3Ccircle cx='32' cy='30' r='4' fill='%23ff4fd8'/%3E%3C/svg%3E">
 <title>Puck Legends · Elemental Football</title>
@@ -1326,7 +1330,10 @@ body.rp #vicT{visibility:hidden}
 #plOn .go{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 #plOn .go .big{height:56px;padding:0 34px}
 #onAskG{position:fixed;inset:0;z-index:60}#onAskG .sheet{position:relative;overflow:hidden;background:linear-gradient(180deg,#141f37f7,#0a0f1cf7);border:1px solid #ffffff1c;border-radius:24px;box-shadow:0 34px 90px #000e}#onAskG .big{min-height:0}#onAskG .two .big{height:64px;padding:0 10px}#onAskG .big strong{font-size:22px}
-#plOn .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}#plOn .acts .big{height:56px;padding:0 10px}#plOn .acts .big strong{font-size:19px}#plOn .acts .big:disabled{opacity:.45}
+#plOn .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}#plOn .acts.three{grid-template-columns:1fr 1fr 1fr}#plOn .msg small{opacity:.65;font-size:11px}
+#plOn .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 10px;padding:4px;border-radius:14px;background:#0006}#plOn .tab{border:0;border-radius:11px;padding:10px 8px;font:800 15px system-ui,sans-serif;background:transparent;color:#b9c4d8;cursor:pointer}#plOn .tab.on{background:#fff;color:#0b1220}
+#plOn .grp{margin:10px 2px 6px;color:#9aa6bb;font:800 12px system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;text-align:left}#plOn .row .two{display:flex;gap:8px}#plOn .row .two .big{height:48px;min-width:96px;padding:0 12px}#plOn .row .two .big strong{font-size:16px}#plOn .row.off{opacity:.6}#plOn .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#45e97d;margin-right:6px;vertical-align:1px}
+#plFriends{position:relative}#plFriends i{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#ff4d6a;color:#fff;font:800 12px/20px system-ui,sans-serif;font-style:normal;text-align:center}#plOn .acts .big{height:56px;padding:0 10px}#plOn .acts .big strong{font-size:19px}#plOn .acts .big:disabled{opacity:.45}
 #plOn .chat{display:flex;flex-direction:column;gap:6px;max-height:300px;min-height:160px;overflow-y:auto;padding:10px;background:#0006;border-radius:14px;margin:6px 0}#plOn .chat .msg{max-width:78%;padding:7px 11px;border-radius:12px;background:#ffffff1a;color:#e8eefa;font-size:15px;text-align:left;word-wrap:break-word;align-self:flex-start}#plOn .chat .msg.me{align-self:flex-end;background:#2f7d4f}#plOn .chat .none{color:#9aa6bb;font-size:14px;margin:auto}
 #plOn .say{display:flex;gap:8px}#plOn .say input{flex:1;min-width:0;padding:12px 14px;border-radius:12px;border:1px solid #ffffff33;background:#0b1220;color:#fff;font-size:16px}#plOn .say .big{height:50px;padding:0 18px}#plOn .say .big strong{font-size:17px}#plOn .warn{color:#9aa6bb;font-size:12.5px;margin:2px 0 6px}
 body.wt #netEm,body.wt #bPause,body.wt #netBadge{display:none!important}
@@ -1531,6 +1538,22 @@ body.wt #netEm,body.wt #bPause,body.wt #netBadge{display:none!important}
 <style id="noAdmin">
 /* 1 Dec 2026: settings and full screen only on the home screen; the in-game, menu, result and tournament buttons are gone */
 #bFull,#bGear,#hFull,#hGear,#eGear,#cupSet,#usAdmin{display:none!important}
+</style>
+<style id="touchCss">
+/* iPad and touch screens (4 Dec 2026) */
+html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+#tpad{position:fixed;inset:0;z-index:40;pointer-events:none}
+#tpad.hidden{display:none}
+#tpad .tz{position:absolute;top:84px;bottom:0;pointer-events:auto;touch-action:none}
+#tpad .base{position:absolute;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;background:#ffffff14;border:3px solid #ffffff55;box-shadow:0 6px 24px #0006;pointer-events:none;transition:opacity .2s}
+#tpad .base.idle{opacity:.45}
+#tpad .knob{position:absolute;left:50%;top:50%;width:44%;height:44%;margin:-22% 0 0 -22%;border-radius:50%;background:#ffffffd0;box-shadow:0 4px 14px #0008}
+#tpad .tpow{position:absolute;width:var(--p);height:var(--p);border-radius:50%;border:0;pointer-events:auto;touch-action:none;background:radial-gradient(circle at 35% 30%,#ffe27a,#ff9a1f 60%,#c45c00);color:#2a1300;font:900 calc(var(--p)*.17) system-ui,sans-serif;letter-spacing:.04em;box-shadow:0 8px 26px #0008,inset 0 -6px 0 #0003}
+#tpad .tpow.down{transform:scale(.9);filter:brightness(1.15)}
+#tpad .tlab{position:absolute;top:92px;padding:4px 10px;border-radius:9px;background:#0009;color:#fff;font:800 13px system-ui,sans-serif;pointer-events:none}
+#netEm span{pointer-events:auto;cursor:pointer}
 </style>
 <script id="core">
 "use strict";
@@ -12807,6 +12830,7 @@ class NetLink {
   sub(t) { this.subs.add(t); if (this.up) this.sendSub(t); }
   unsub(t) { if (!this.subs.delete(t) || !this.up) return; this.pid = (this.pid % 60000) + 1; this.raw(mqPacket(0xa2, mqJoin([new Uint8Array([this.pid >> 8, this.pid & 255]), mqBytes(t)]))); }
   pub(t, s) { if (this.up) this.raw(mqPacket(0x30, mqJoin([mqBytes(t), NET_TE.encode(s)]))); }
+  pubR(t, s) { if (this.up) this.raw(mqPacket(0x31, mqJoin([mqBytes(t), NET_TE.encode(s)]))); }   // kept by the server for whoever subscribes later
   close() { this.dead = true; clearTimeout(this.rt); clearInterval(this.ping); if (this.ws) { try { this.raw(new Uint8Array([0xe0, 0])); this.ws.close(); } catch (e) {} } this.ws = null; this.up = false; }
 }
 
@@ -12825,12 +12849,13 @@ function netDoing() {
   return n >= 2 ? "friend" : n === 1 ? "ai" : "menus";
 }
 const NET_DOING = { menus: "Looking around", ai: "Playing against an AI", friend: "Playing a friend", online: "In an online match" };
-function netHello() { if (OL.on && PLS) netPub("lobby", { t: "hi", name: PLS.name, ch: PLS.me, lv: netLevel(PLS.onWins), cl: plLevel(PLS.me), sk: PLS.wear[PLS.me] || "classic", fv: favStad() || "", dg: netDoing(), busy: !!(OL.busy || OL.s) }); }
+function netHello() { if (OL.on && PLS) netPub("lobby", { t: "hi", pid: PLS.pid || "", name: PLS.name, ch: PLS.me, lv: netLevel(PLS.onWins), cl: plLevel(PLS.me), sk: PLS.wear[PLS.me] || "classic", fv: favStad() || "", dg: netDoing(), busy: !!(OL.busy || OL.s) }); }
 function netStart() {
   if (OL.on) return; OL.on = true; OL.id = netId(); OL.peers = {}; OL.seen.clear();
   const will = [NET_P + "lobby", JSON.stringify({ t: "bye", from: OL.id, n: 0 })];
   OL.links = NET_BROKERS.map(u => new NetLink(u, "pl" + OL.id, will, netMsg, () => { if (OL.on) { netHello(); plOnList(); } }));
-  for (const l of OL.links) { l.sub(NET_P + "lobby"); l.sub(NET_P + "u/" + OL.id); }
+  if (PLS && !PLS.pid) { PLS.pid = netId(); plSave(); }
+  for (const l of OL.links) { l.sub(NET_P + "lobby"); l.sub(NET_P + "u/" + OL.id); if (PLS && PLS.pid) l.sub(NET_P + "in/" + PLS.pid + "/+"); }
   OL.tick = setInterval(() => { netHello(); const now = Date.now(); for (const k in OL.peers) if (now - OL.peers[k].at > 13000) delete OL.peers[k]; plOnList(); if (OL.seen.size > 4000) OL.seen.clear(); }, 4000);
   OL.slow = setTimeout(() => { if (OL.on && !netUp()) plOnList(); }, 7000);
 }
@@ -12845,13 +12870,15 @@ function netMsg(topic, text) {
   if (!m || typeof m !== "object" || m.from === OL.id || typeof m.from !== "string") return;
   const key = m.from + ":" + m.n; if (m.n && OL.seen.has(key)) return; if (m.n) OL.seen.set(key, 1);   // the same message comes once from every message server
   if (topic.startsWith(NET_P + "w/")) return wtGot(topic.slice(NET_P.length + 2), m);
+  if (topic.startsWith(NET_P + "in/")) return frInbox(m);
   if (topic === NET_P + "lobby") {
-    if (m.t === "hi") { OL.peers[m.from] = { name: netName(m.name), ch: netChar(m.ch), lv: clamp(Math.floor(+m.lv) || 1, 1, 999), sk: /^(classic|d2|d3)$/.test(m.sk) ? m.sk : "classic", fv: VS_ALL.includes(m.fv) ? m.fv : "", busy: !!m.busy, dg: NET_DOING[m.dg] ? m.dg : (m.busy ? "online" : "menus"), cl: clamp(Math.floor(+m.cl) || 1, 1, 3), at: Date.now() }; plOnList(); }
+    if (m.t === "hi") { OL.peers[m.from] = { name: netName(m.name), ch: netChar(m.ch), lv: clamp(Math.floor(+m.lv) || 1, 1, 999), sk: /^(classic|d2|d3)$/.test(m.sk) ? m.sk : "classic", fv: VS_ALL.includes(m.fv) ? m.fv : "", busy: !!m.busy, dg: NET_DOING[m.dg] ? m.dg : (m.busy ? "online" : "menus"), cl: clamp(Math.floor(+m.cl) || 1, 1, 3), pid: /^[a-z0-9]{6,20}$/.test(m.pid) ? m.pid : "", at: Date.now() }; frSeen(m.from); plOnList(); }
     else if (m.t === "bye") { delete OL.peers[m.from]; plOnList(); if (OL.s && OL.s.peer === m.from) netLost(); if (OL.ask && OL.ask.from === m.from) netAskEnd(); if (OL.wait && OL.wait.to === m.from) { netWaitEnd(); notice("Request cancelled", "They left", "#ffb23c"); } }
     return;
   }
   /* to me */
   if (m.t === "chat") return chatGot(m);
+  if (m.t === "freq" || m.t === "facc" || m.t === "fdel") return frGot(m);
   if (m.t === "watch" || m.t === "unwatch") return wtAsked(m);
   if (m.t === "wgo") return wtRedirect(m);
   if (m.t === "req") return netGotReq(m);
@@ -13038,7 +13065,7 @@ function netGuestStep() {
   const m = game, S = OL.s;
   if (S && S.snap) netApply(m, S, now);
   if (S && m.state !== "end") {   // my keys go to the host
-    const [x, y] = netIn0(-1), p = powPressed(-1), k = x.toFixed(2) + y.toFixed(2) + p;
+    const [x, y] = input(-1), p = powPressed(-1), k = x.toFixed(2) + y.toFixed(2) + p;
     if (k !== netInLast || now - netInAt > 100) { netInLast = k; netInAt = now; netOut({ t: "i", x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100, p }, true); }
   }
   if (now - lastHud > 120) { hud(); lastHud = now; }
@@ -13143,7 +13170,7 @@ function plOnline() {
     <p class="st" id="onSt">Connecting…</p>
     <div class="me">${plImg(plPuck(PLS.me, PLS.wear[PLS.me] || "classic", 72))}<div><b>${plEsc(PLS.name)}</b><span>${plEsc(CHARS[PLS.me].name)} · ${plEsc(POWERS[PLS.me] ? POWERS[PLS.me].name : "")}</span><span class="onlv">${netLvLine()}</span></div></div>
     <div class="list" id="onList"></div>
-    <p class="note">Only your name and character are shared. Matches are 1 v 1 with the keyboard.</p>
+    <p class="note">Only your name and character are shared. Matches are 1 v 1, with the keyboard or touch controls.</p>
     <div class="go"><button class="big old" id="onBack"><strong>Back</strong></button></div>
   </div>`;
   $("onBack").onclick = () => { sfx("tick", .5); plOnClose(false); plHome(); };
@@ -13160,17 +13187,20 @@ function plOnList() {
   if (OL.wait) { const P = OL.peers[OL.wait.to] || { name: "them" }, s = Math.max(0, Math.ceil((OL.wait.until - Date.now()) / 1000));
     L.innerHTML = `<div class="empty">Waiting for <b>${plEsc(P.name)}</b> to accept · ${plEsc((NET_MODES.find(x => x[0] === OL.wait.mode) || [0, ""])[1])} · ${s}s</div><div class="go"><button class="big old" id="onCancel"><strong>Cancel</strong></button></div>`;
     $("onCancel").onclick = netCancel; return; }
-  if (OL.chatWith && OL.peers[OL.chatWith]) return chatView(L);
+  if (OL.chatWith && (chatPeer(OL.chatWith) || isFriend(OL.chatWith))) return chatView(L);
   OL.chatWith = null;
+  if (OL.view === "friends") return frView(L);
   if (OL.pick && OL.peers[OL.pick]) { const P = OL.peers[OL.pick];
-    L.innerHTML = `<div class="prof">${plImg(plPuck(P.ch, P.sk || "classic", 110))}<div><b>${plEsc(P.name)}</b><span>${plEsc(CHARS[P.ch].name)} · ${plEsc(POWERS[P.ch] ? POWERS[P.ch].name : "")}</span><span>Character level ${P.cl || 1} · Online level ${P.lv || 1}</span><span>${plEsc(NET_DOING[P.dg] || NET_DOING.menus)}${P.fv && worldOf(P.fv) && worldOf(P.fv).name ? " · Favourite stadium: " + plEsc(worldOf(P.fv).name) : ""}</span></div></div><div class="acts"><button class="big old" id="onChat"><strong>Chat${chatUnread(OL.pick) ? " (" + chatUnread(OL.pick) + ")" : ""}</strong></button><button class="big old" id="onWatch"${P.dg === "menus" ? " disabled" : ""}><strong>${P.dg === "menus" ? "No match to watch" : "Watch match"}</strong></button></div>${P.dg === "online" ? `<div class="empty">${plEsc(P.name)} is in an online match: you can watch it or chat.</div>` : `<div class="empty">Ask <b>${plEsc(P.name)}</b> to play: pick the game mode</div><div class="modes">${NET_MODES.map(([k, n]) => `<button class="mode" data-m="${k}">${n}</button>`).join("")}</div>`}<div class="go"><button class="big old" id="onNo"><strong>Back</strong></button></div>`;
+    L.innerHTML = `<div class="prof">${plImg(plPuck(P.ch, P.sk || "classic", 110))}<div><b>${plEsc(P.name)}</b><span>${plEsc(CHARS[P.ch].name)} · ${plEsc(POWERS[P.ch] ? POWERS[P.ch].name : "")}</span><span>Character level ${P.cl || 1} · Online level ${P.lv || 1}</span><span>${plEsc(NET_DOING[P.dg] || NET_DOING.menus)}${P.fv && worldOf(P.fv) && worldOf(P.fv).name ? " · Favourite stadium: " + plEsc(worldOf(P.fv).name) : ""}</span></div></div><div class="acts three"><button class="big old" id="onChat"><strong>Chat${chatUnread(OL.pick) ? " (" + chatUnread(OL.pick) + ")" : ""}</strong></button>${frButton(P)}<button class="big old" id="onWatch"${P.dg === "menus" ? " disabled" : ""}><strong>${P.dg === "menus" ? "No match to watch" : "Watch match"}</strong></button></div>${P.dg === "online" ? `<div class="empty">${plEsc(P.name)} is in an online match: you can watch it or chat.</div>` : `<div class="empty">Ask <b>${plEsc(P.name)}</b> to play: pick the game mode</div><div class="modes">${NET_MODES.map(([k, n]) => `<button class="mode" data-m="${k}">${n}</button>`).join("")}</div>`}<div class="go"><button class="big old" id="onNo"><strong>Back</strong></button></div>`;
     plOn(L, ".mode", el => { const to = OL.pick; OL.pick = null; netSend(to, el.dataset.m); });
     $("onNo").onclick = () => { OL.pick = null; plOnList(); };
-    $("onChat").onclick = () => { OL.chatWith = OL.pick; plOnList(); };
+    $("onChat").onclick = () => { OL.chatWith = pidOf(OL.pick); plOnList(); };
+    const fb = $("onFriend"); if (fb) fb.onclick = () => { frAdd(OL.pick); plOnList(); };
     $("onWatch").onclick = () => { if (P.dg !== "menus") wtStart(OL.pick); }; return; }
   OL.pick = null;
-  L.innerHTML = ids.length ? ids.map(id => { const P = OL.peers[id], on = P.dg === "online"; return `<div class="row${on ? " busy" : ""}">${plImg(plPuck(P.ch, P.sk || "classic", 64))}<div class="nm">${plEsc(P.name)}<span>${plEsc(CHARS[P.ch].name)} · Online level ${P.lv || 1} · ${plEsc(NET_DOING[P.dg] || NET_DOING.menus)}</span></div><button class="big new" data-id="${id}"><strong>Profile${chatUnread(id) ? " · " + chatUnread(id) + " new" : ""}</strong></button></div>`; }).join("")
-    : `<div class="empty">${up ? "Nobody else has the game open right now. Anyone who opens it shows up here, whatever they are playing." : "…"}</div>`;
+  L.innerHTML = frTabs() + (ids.length ? ids.map(id => { const P = OL.peers[id], on = P.dg === "online"; return `<div class="row${on ? " busy" : ""}">${plImg(plPuck(P.ch, P.sk || "classic", 64))}<div class="nm">${plEsc(P.name)}<span>${plEsc(CHARS[P.ch].name)} · Online level ${P.lv || 1} · ${plEsc(NET_DOING[P.dg] || NET_DOING.menus)}</span></div><button class="big new" data-id="${id}"><strong>Profile${chatUnread(id) ? " · " + chatUnread(id) + " new" : ""}</strong></button></div>`; }).join("")
+    : `<div class="empty">${up ? "Nobody else has the game open right now. Anyone who opens it shows up here, whatever they are playing." : "…"}</div>`);
+  frTabsWire();
   plOn(L, ".row .big", el => { OL.pick = el.dataset.id; plOnList(); });
 }
 setInterval(() => { if (OL.on && !netUp() && $("plOn")) { OL.slowShown = true; plOnList(); } }, 8000);
@@ -13376,42 +13406,170 @@ setInterval(() => { if (typeof PLS !== "undefined" && PLS && PLS.inf && PLS.coin
    online (the guest of an online match sends the watcher on to the host, whose browser runs the match). The watcher's
    screen shows it the way an online guest does, with no keys. The player is told someone is watching.
    ========================================================================== */
-OL.chat = {}; OL.chatWith = null; OL.chatAt = 0;
+OL.chat = {}; OL.chatWith = null; OL.chatAt = 0;   // chats are kept by the player's own id (pid); a friend's chat is saved
 let OL_BLOCK = new Set(); try { OL_BLOCK = new Set(JSON.parse(store.get("faa4_block") || "[]")); } catch (e) { }
 const CHAT_BAD = /\b(fuck\w*|shit\w*|bitch\w*|bastard\w*|asshole\w*|dick\w*|cunt\w*|whore\w*|slut\w*|nigg\w*|fag\w*|retard\w*|porn\w*|sex\w*|kys|kill yourself)\b/gi;
 const chatClean = t => String(t || "").replace(/[\u0000-\u001f<>]/g, "").slice(0, 120).replace(CHAT_BAD, w => "*".repeat(w.length)).trim();
-const chatLog = id => OL.chat[id] || (OL.chat[id] = { list: [], unread: 0, times: [] });
-const chatUnread = id => (OL.chat[id] ? OL.chat[id].unread : 0);
+const validPid = p => typeof p === "string" && /^[a-z0-9]{6,20}$/.test(p);
+const pidOf = id => (OL.peers[id] && OL.peers[id].pid) || ("s:" + id);   // a player on an older version has no pid
+const chatPeer = key => { if (key.startsWith("s:")) return OL.peers[key.slice(2)] ? key.slice(2) : null; for (const id in OL.peers) if (OL.peers[id].pid === key) return id; return null; };
+const isFriend = pid => !!(typeof PLS !== "undefined" && PLS && Array.isArray(PLS.friends) && PLS.friends.some(f => f.pid === pid));
+const friendRec = pid => (PLS.friends || []).find(f => f.pid === pid);
+function chatLog(key) {
+  if (isFriend(key)) { PLS.fchat = PLS.fchat || {}; return PLS.fchat[key] || (PLS.fchat[key] = { list: [], unread: 0 }); }
+  return OL.chat[key] || (OL.chat[key] = { list: [], unread: 0 });
+}
+const chatUnread = k => { const key = OL.peers[k] ? pidOf(k) : k; const C = isFriend(key) ? (PLS.fchat || {})[key] : OL.chat[key]; return C ? C.unread : 0; };
+const chatPush = (key, x) => { const C = chatLog(key); C.list.push(x); if (C.list.length > 60) C.list.shift(); if (isFriend(key)) plSave(); return C; };
+const OL_FLOOD = {};
 function chatGot(m) {
-  if (OL_BLOCK.has(m.from) || OL_BLOCK.has("n:" + netName(m.name))) return;
+  const key = validPid(m.pid) ? m.pid : "s:" + m.from;
+  if (OL_BLOCK.has(m.from) || OL_BLOCK.has(key) || OL_BLOCK.has("n:" + netName(m.name))) return;
   const txt = chatClean(m.txt); if (!txt) return;
-  const C = chatLog(m.from), now = Date.now(); C.times = C.times.filter(t => now - t < 5000); if (C.times.length >= 5) return; C.times.push(now);   // flooding is dropped
-  C.list.push({ me: false, txt }); if (C.list.length > 60) C.list.shift();
+  const now = Date.now(), T = OL_FLOOD[key] = (OL_FLOOD[key] || []).filter(t => now - t < 5000); if (T.length >= 5) return; T.push(now);   // flooding is dropped
+  const C = chatPush(key, { me: false, txt, at: now });
   const P = OL.peers[m.from], who = P ? P.name : netName(m.name);
-  if (OL.chatWith === m.from && $("plOn")) { plOnList(); return; }
-  C.unread++; sfx("ding", .5); notice(who + " says", txt.length > 70 ? txt.slice(0, 70) + "…" : txt, "#7dd3ff");
+  if (OL.chatWith === key && $("plOn")) { plOnList(); return; }
+  C.unread++; if (isFriend(key)) plSave(); sfx("ding", .5); notice(who + " says", txt.length > 70 ? txt.slice(0, 70) + "…" : txt, "#7dd3ff");
   if ($("plOn") && !OL.pick && !OL.chatWith) plOnList();
 }
-function chatSend(id, raw) {
+function chatSend(key, raw) {
   const txt = chatClean(raw); if (!txt) return false;
   const now = Date.now(); if (now - OL.chatAt < 1000) { notice("Slow down", "One message a second", "#ffb23c"); return false; } OL.chatAt = now;
-  netDM(id, { t: "chat", txt, name: PLS.name }); const C = chatLog(id); C.list.push({ me: true, txt }); if (C.list.length > 60) C.list.shift(); return true;
+  const sid = chatPeer(key);
+  if (sid) netDM(sid, { t: "chat", txt, name: PLS.name, pid: PLS.pid || "" });
+  else if (isFriend(key)) frQueue(key, txt, now);
+  else { notice("They left", "You can only message friends when they're offline", "#ffb23c"); return false; }
+  chatPush(key, { me: true, txt, at: now, off: !sid }); return true;
 }
 function chatView(L) {
-  const id = OL.chatWith, P = OL.peers[id], C = chatLog(id); C.unread = 0;
-  const msgs = C.list.length ? C.list.map(x => `<div class="msg${x.me ? " me" : ""}">${plEsc(x.txt)}</div>`).join("") : `<div class="none">Say hi to ${plEsc(P.name)}</div>`;
-  L.innerHTML = `<div class="empty">Chat with <b>${plEsc(P.name)}</b> · ${plEsc(NET_DOING[P.dg] || NET_DOING.menus)}</div><div class="chat" id="chatBox">${msgs}</div>
+  const key = OL.chatWith, sid = chatPeer(key), P = sid ? OL.peers[sid] : null, F = isFriend(key) ? friendRec(key) : null, name = P ? P.name : F ? F.name : "Player", C = chatLog(key);
+  if (C.unread) { C.unread = 0; if (F) plSave(); }
+  const msgs = C.list.length ? C.list.map(x => `<div class="msg${x.me ? " me" : ""}">${plEsc(x.txt)}${x.off ? "<small> · sent while they were offline</small>" : ""}</div>`).join("") : `<div class="none">Say hi to ${plEsc(name)}</div>`;
+  const status = P ? (NET_DOING[P.dg] || NET_DOING.menus) : "Offline · they get your messages next time they play";
+  L.innerHTML = `<div class="empty">${F ? "Friend chat" : "Chat"} with <b>${plEsc(name)}</b> · ${plEsc(status)}</div><div class="chat" id="chatBox">${msgs}</div>
     <div class="say"><input id="chatIn" maxlength="120" placeholder="Type a message" autocomplete="off"><button class="big new" id="chatGo"><strong>Send</strong></button></div>
     <p class="warn">Chats go through public servers. Never share your real name, school, address or phone number.</p>
     <div class="acts"><button class="big old" id="chatBack"><strong>Back</strong></button><button class="big old" id="chatBlock"><strong>Block</strong></button></div>`;
   const box = $("chatBox"); box.scrollTop = box.scrollHeight;
-  const inp = $("chatIn"), go = () => { if (chatSend(id, inp.value)) { inp.value = ""; plOnList(); setTimeout(() => { const i = $("chatIn"); if (i) i.focus(); }, 0); } };
+  const inp = $("chatIn"), go = () => { if (chatSend(key, inp.value)) { inp.value = ""; plOnList(); setTimeout(() => { const i = $("chatIn"); if (i) i.focus(); }, 0); } };
   $("chatGo").onclick = go; inp.onkeydown = e => { e.stopPropagation(); if (e.key === "Enter") go(); };
   $("chatBack").onclick = () => { OL.chatWith = null; plOnList(); };
-  $("chatBlock").onclick = () => { OL_BLOCK.add(id); OL_BLOCK.add("n:" + P.name); store.set("faa4_block", JSON.stringify([...OL_BLOCK])); delete OL.chat[id]; OL.chatWith = null; OL.pick = null; notice("Blocked", P.name + " can't message you any more", "#ffb23c"); plOnList(); };
-  setTimeout(() => { const i = $("chatIn"); if (i && document.activeElement !== i) i.focus(); }, 0);
+  $("chatBlock").onclick = () => {
+    OL_BLOCK.add(key); if (sid) OL_BLOCK.add(sid); OL_BLOCK.add("n:" + name); store.set("faa4_block", JSON.stringify([...OL_BLOCK]));
+    if (F) frRemove(key, true); delete OL.chat[key]; OL.chatWith = null; OL.pick = null; notice("Blocked", name + " can't message you any more", "#ffb23c"); plOnList(); };
+  if (!matchMedia("(pointer: coarse)").matches) setTimeout(() => { const i = $("chatIn"); if (i && document.activeElement !== i) i.focus(); }, 0);   // on an iPad the keyboard only opens when they tap the box
 }
-/* someone pressing keys in the chat box must not move the puck or open things */
+
+/* ==========================================================================
+   FRIENDS (4 Dec 2026: "add friends list so you can add players as friends, add a friend chat").
+   Every player now has a lasting id (PLS.pid), sent with the hello, so a friend is recognised every time they play.
+   ADDING: Add friend on a profile sends a request; they Accept (or Decline) on their Friends page. Both sides then keep the
+   other in PLS.friends (pid, name, character, when last seen). Two players who ask each other become friends at once.
+   FRIENDS PAGE: the Online page's Friends tab, or the friends button on the home screen: requests first, then friends, online
+   ones on top with what they are doing (chat, profile, watch, play), offline ones with when they were last seen.
+   FRIEND CHAT: saved on both sides. A message to a friend who is offline waits on the message servers as a "kept" message on
+   the topic in/<their pid>/<my pid> (the last 10); they get it the next time they open the game, and the sender clears it once
+   they have been seen online.
+   ========================================================================== */
+OL.freqIn = {}; OL.freqOut = new Set(); OL.view = "all";
+const frList = () => (PLS && Array.isArray(PLS.friends) ? PLS.friends : (PLS.friends = []));
+const frOnline = () => frList().filter(f => chatPeer(f.pid)).length;
+function frMake(pid, name, ch) {
+  if (!validPid(pid)) return; const f = friendRec(pid);
+  if (f) { f.name = netName(name); f.ch = netChar(ch); } else frList().push({ pid, name: netName(name), ch: netChar(ch), since: Date.now(), seen: Date.now() });
+  if (OL.chat[pid]) { PLS.fchat = PLS.fchat || {}; PLS.fchat[pid] = OL.chat[pid]; delete OL.chat[pid]; }   // the chat so far is kept
+  plSave();
+}
+function frAdd(sid) {
+  const P = OL.peers[sid]; if (!P) return;
+  if (!P.pid) return notice("Can't add this player yet", "They need to refresh the game first", "#ffb23c");
+  if (isFriend(P.pid)) return;
+  netDM(sid, { t: "freq", pid: PLS.pid, name: PLS.name, ch: PLS.me }); OL.freqOut.add(P.pid);
+  notice("Friend request sent", "Waiting for " + P.name + " to accept", "#7dffa6");
+}
+function frGot(m) {
+  if (!validPid(m.pid) || OL_BLOCK.has(m.pid) || OL_BLOCK.has(m.from)) return;
+  const name = netName(m.name), ch = netChar(m.ch);
+  if (m.t === "freq") {
+    if (isFriend(m.pid) || OL.freqOut.has(m.pid)) { frMake(m.pid, name, ch); OL.freqOut.delete(m.pid); netDM(m.from, { t: "facc", pid: PLS.pid, name: PLS.name, ch: PLS.me }); notice("New friend", "You and " + name + " are friends now", "#7dffa6"); }
+    else { OL.freqIn[m.pid] = { pid: m.pid, name, ch, sid: m.from }; sfx("ding", .7); notice(name + " wants to be friends", "Open Friends to accept", "#7dd3ff"); }
+  } else if (m.t === "facc") {
+    if (!OL.freqOut.has(m.pid) && !isFriend(m.pid)) return;
+    OL.freqOut.delete(m.pid); const was = isFriend(m.pid); frMake(m.pid, name, ch); if (!was) { sfx("unlock"); notice("New friend", name + " accepted your request", "#7dffa6"); }
+  } else if (m.t === "fdel") { if (isFriend(m.pid)) frRemove(m.pid, true); }
+  plFrBadge(); if ($("plOn")) plOnList();
+}
+function frAccept(pid, yes) {
+  const R = OL.freqIn[pid]; if (!R) return; delete OL.freqIn[pid];
+  if (yes) { frMake(pid, R.name, R.ch); const sid = chatPeer(pid) || R.sid; netDM(sid, { t: "facc", pid: PLS.pid, name: PLS.name, ch: PLS.me }); sfx("unlock"); notice("New friend", "You and " + R.name + " are friends now", "#7dffa6"); }
+  plFrBadge(); plOnList();
+}
+function frRemove(pid, quiet) {
+  const f = friendRec(pid); if (!f) return;
+  PLS.friends = frList().filter(x => x.pid !== pid); if (PLS.fchat) delete PLS.fchat[pid]; if (PLS.fq) { delete PLS.fq[pid]; netPubR("in/" + pid + "/" + PLS.pid, null); }
+  if (!quiet) { const sid = chatPeer(pid); if (sid) netDM(sid, { t: "fdel", pid: PLS.pid }); notice("Friend removed", f.name, "#ffb23c"); }
+  plSave(); plFrBadge();
+}
+/* a hello from someone: keep a friend's name, character and "last seen" up to date, and clear messages they have now had */
+function frSeen(sid) {
+  const P = OL.peers[sid]; if (!P || !P.pid || !isFriend(P.pid)) return;
+  const f = friendRec(P.pid), was = chatPeer(P.pid);
+  f.name = P.name; f.ch = P.ch; f.seen = Date.now();
+  if (PLS.fq && PLS.fq[P.pid] && PLS.fq[P.pid].length && !f.clr) { f.clr = setTimeout(() => { f.clr = 0; if (PLS.fq && PLS.fq[P.pid]) { delete PLS.fq[P.pid]; netPubR("in/" + P.pid + "/" + PLS.pid, null); plSave(); } }, 6000); }
+  if (!f.on) { f.on = 1; if (Date.now() - (OL.startAt || 0) > 8000) notice(f.name + " is online", NET_DOING[P.dg] || "", "#7dffa6"); plFrBadge(); }
+}
+setInterval(() => { if (typeof PLS === "undefined" || !PLS || !PLS.friends) return; let ch = false; for (const f of PLS.friends) { const on = !!chatPeer(f.pid); if (!!f.on !== on) { f.on = on ? 1 : 0; ch = true; } } if (ch) { plFrBadge(); if ($("plOn") && OL.view === "friends" && !OL.chatWith) plOnList(); } }, 4000);
+function netPubR(topic, obj) { const s = obj ? (obj.from = OL.id, obj.n = ++OL.seq, JSON.stringify(obj)) : ""; for (const l of OL.links) l.pubR(NET_P + topic, s); }
+function frQueue(pid, txt, at) {
+  PLS.fq = PLS.fq || {}; const q = PLS.fq[pid] = (PLS.fq[pid] || []).concat({ txt, at }).slice(-10);
+  netPubR("in/" + pid + "/" + PLS.pid, { t: "inbox", pid: PLS.pid, name: PLS.name, ch: PLS.me, msgs: q }); plSave();
+}
+function frInbox(m) {
+  if (!m || m.t !== "inbox" || !validPid(m.pid) || !isFriend(m.pid) || !Array.isArray(m.msgs) || OL_BLOCK.has(m.pid)) return;
+  PLS.fseen = PLS.fseen || {}; const seen = PLS.fseen[m.pid] || 0; let n = 0, top = seen;
+  for (const x of m.msgs.slice(-10)) { const at = netNum(x && x.at, 0), txt = chatClean(x && x.txt); if (at > seen && txt) { chatPush(m.pid, { me: false, txt, at }); n++; if (at > top) top = at; } }
+  if (!n) return; PLS.fseen[m.pid] = top; chatLog(m.pid).unread += n; plSave();
+  notice(netName(m.name) + " sent you " + (n > 1 ? n + " messages" : "a message"), "While you were away · open Friends to read", "#7dd3ff"); plFrBadge();
+}
+const frAgo = t => { const s = (Date.now() - (t || 0)) / 1000; return s < 3600 ? Math.max(1, Math.round(s / 60)) + " min ago" : s < 86400 ? Math.round(s / 3600) + " h ago" : Math.round(s / 86400) + " days ago"; };
+function frTabs() { const nIn = Object.keys(OL.freqIn).length, on = frOnline(); return `<div class="tabs"><button class="tab${OL.view !== "friends" ? " on" : ""}" id="tabAll">Everyone</button><button class="tab${OL.view === "friends" ? " on" : ""}" id="tabFr">Friends${on ? " · " + on + " online" : ""}${nIn ? " · " + nIn + " new" : ""}</button></div>`; }
+function frTabsWire() { const a = $("tabAll"), b = $("tabFr"); if (a) a.onclick = () => { OL.view = "all"; plOnList(); }; if (b) b.onclick = () => { OL.view = "friends"; plOnList(); }; }
+function frButton(P) {
+  if (!P.pid) return `<button class="big old" disabled><strong>Add friend</strong></button>`;
+  if (isFriend(P.pid)) return `<button class="big old" disabled><strong>Friends ✓</strong></button>`;
+  if (OL.freqIn[P.pid]) return `<button class="big new" id="onFrYes" data-p="${P.pid}"><strong>Accept friend</strong></button>`;
+  if (OL.freqOut.has(P.pid)) return `<button class="big old" disabled><strong>Request sent</strong></button>`;
+  return `<button class="big new" id="onFriend"><strong>Add friend</strong></button>`;
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#onFrYes"); if (b) frAccept(b.dataset.p, true); });
+function frView(L) {
+  const reqs = Object.values(OL.freqIn), list = frList().slice().sort((a, b) => (chatPeer(b.pid) ? 1 : 0) - (chatPeer(a.pid) ? 1 : 0) || a.name.localeCompare(b.name));
+  let h = frTabs();
+  if (reqs.length) h += `<div class="grp">Friend requests</div>` + reqs.map(R => `<div class="row">${plImg(plPuck(R.ch, "classic", 64))}<div class="nm">${plEsc(R.name)}<span>${plEsc(CHARS[R.ch].name)} · wants to be friends</span></div><div class="two"><button class="big new" data-acc="${R.pid}"><strong>Accept</strong></button><button class="big old" data-dec="${R.pid}"><strong>Decline</strong></button></div></div>`).join("");
+  h += `<div class="grp">Friends (${list.length})</div>`;
+  h += list.length ? list.map(F => { const sid = chatPeer(F.pid), P = sid ? OL.peers[sid] : null, u = chatUnread(F.pid);
+    return `<div class="row${P ? "" : " off"}">${plImg(plPuck(P ? P.ch : F.ch, (P && P.sk) || "classic", 64))}<div class="nm">${plEsc(F.name)}<span>${P ? '<i class="dot"></i>' + plEsc(NET_DOING[P.dg] || NET_DOING.menus) : "Offline · last seen " + frAgo(F.seen)}</span></div><div class="two">
+      <button class="big new" data-chat="${F.pid}"><strong>Chat${u ? " (" + u + ")" : ""}</strong></button>${P ? `<button class="big old" data-prof="${sid}"><strong>Profile</strong></button>` : `<button class="big old" data-rm="${F.pid}"><strong>Remove</strong></button>`}</div></div>`; }).join("")
+    : `<div class="empty">No friends yet. Open a player's profile on the Everyone tab and press Add friend.</div>`;
+  L.innerHTML = h; frTabsWire();
+  L.querySelectorAll("[data-acc]").forEach(b => b.onclick = () => frAccept(b.dataset.acc, true));
+  L.querySelectorAll("[data-dec]").forEach(b => b.onclick = () => frAccept(b.dataset.dec, false));
+  L.querySelectorAll("[data-chat]").forEach(b => b.onclick = () => { OL.chatWith = b.dataset.chat; plOnList(); });
+  L.querySelectorAll("[data-prof]").forEach(b => b.onclick = () => { OL.view = "all"; OL.pick = b.dataset.prof; plOnList(); });
+  L.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { if (b.dataset.sure) { frRemove(b.dataset.rm); plOnList(); } else { b.dataset.sure = 1; b.querySelector("strong").textContent = "Sure?"; } });
+}
+/* the friends button on the home screen, with a badge for friends online, requests and unread messages */
+const PL_FRIENDS = '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M2.8 19.5c.6-3.4 3.2-5.3 6.2-5.3s5.6 1.9 6.2 5.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="17" cy="9" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17.5 14.3c2 .4 3.4 2 3.8 4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+function plFrBadge() {
+  const b = $("plFriends"); if (!b || typeof PLS === "undefined" || !PLS) return;
+  const unread = frList().reduce((n, f) => n + chatUnread(f.pid), 0), n = frOnline() + Object.keys(OL.freqIn).length + unread;
+  let i = b.querySelector("i"); if (!i) { i = document.createElement("i"); b.append(i); } i.textContent = n > 9 ? "9+" : n || ""; i.style.display = n ? "" : "none";
+}
+function plFrBtn() { const g = $("plGear"); if (!g || $("plFriends")) return; const b = document.createElement("button"); b.className = "rnd"; b.id = "plFriends"; b.title = "Friends"; b.innerHTML = PL_FRIENDS; g.before(b); b.onclick = () => { sfx("tick", .5); OL.view = "friends"; OL.pick = null; OL.chatWith = null; plOnline(); }; plFrBadge(); }
+{ const r0 = plHomeR; plHomeR = function () { r0(); plFrBtn(); }; }
+plFrBtn();
+{ const s0 = netStart; netStart = function () { OL.startAt = Date.now(); return s0(); }; }
 addEventListener("keydown", e => { if (e.target && e.target.id === "chatIn") e.stopImmediatePropagation(); }, true);
 
 /* ---------- watching: the player's side ---------- */
@@ -13471,7 +13629,7 @@ function wtBar() {
   let b = $("wtBar"); if (!b) { b = document.createElement("div"); b.id = "wtBar"; document.body.append(b); }
   b.innerHTML = `<span>Watching ${plEsc(WT.name)}</span><button id="wtChat">Chat</button><button id="wtStop">Stop watching</button>`;
   $("wtStop").onclick = () => { const id = WT && WT.id; wtStop(); plOnline(); if (id) { OL.pick = id; plOnList(); } };
-  $("wtChat").onclick = () => { const id = WT && WT.id; wtStop(); plOnline(); if (id && OL.peers[id]) { OL.chatWith = id; plOnList(); } };
+  $("wtChat").onclick = () => { const id = WT && WT.id; wtStop(); plOnline(); if (id && OL.peers[id]) { OL.chatWith = pidOf(id); plOnList(); } };
 }
 function wtKick(info) {
   const chars = (Array.isArray(info.chars) ? info.chars : []).slice(0, 2).map(netChar); while (chars.length < 2) chars.push("wind");
@@ -13521,6 +13679,96 @@ function wtStep() {
 /* leaving: going home or online stops watching */
 { const h0 = plHome; plHome = function (page) { if (WT) wtStop(true); return h0(page); }; goHome = plHome; }
 addEventListener("beforeunload", () => { if (WT) netDM(WT.id, { t: "unwatch" }); });
+/* ==========================================================================
+   iPAD AND TOUCH SCREENS (4 Dec 2026: "add options for iPad players").
+   On a touch screen a match gets on-screen controls: a joystick wherever your thumb lands on your side of the screen (it
+   pushes as far as you tilt it, so small moves are slow) and a big POWER button on the other side. Two players on one iPad
+   (Play a friend) each get half the screen: player 1 left, player 2 right, each with a stick and a POWER button.
+   Settings: Touch controls (Auto = only on touch screens, On, Off), Joystick side (left or right hand), Control size.
+   The keyboard still works alongside (an iPad with a keyboard). The online quick words (Nice! GG ...) can be tapped.
+   The game can be added to the iPad's home screen (Share > Add to Home Screen) and then opens full screen like an app.
+   ========================================================================== */
+const TOUCH_DEV = (navigator.maxTouchPoints || 0) > 0 || matchMedia("(pointer: coarse)").matches;
+let TCTL = store.get("faa4_touch") || "auto", TSIDE = store.get("faa4_tside") || "left", TSIZE = +store.get("faa4_tsize") || 1;
+const touchOn = () => TCTL === "on" || (TCTL === "auto" && TOUCH_DEV);
+const TP = { seats: [{ id: null, ox: 0, oy: 0, x: 0, y: 0 }, { id: null, ox: 0, oy: 0, x: 0, y: 0 }], pw: [false, false], added: [false, false], shown: false, two: false };
+const tpHumans = m => (m && m.hum ? m.hum.filter(h => h !== null && h !== undefined) : []);
+function tpWanted() {
+  const m = game;
+  if (!touchOn() || !m || m.mode === "demo" || m.state === "end" || paused) return false;
+  if (m.o && m.o.net === "watch") return false;
+  if (!$("card").classList.contains("hidden")) return false;
+  if ($("uset") && !$("uset").classList.contains("hidden")) return false;
+  return tpHumans(m).length > 0 || !!(m.o && m.o.net === "guest");
+}
+const tpTwo = () => !!(game && !(game.o && game.o.net) && tpHumans(game).length >= 2);
+function tpBuild() {
+  let P = $("tpad"); if (P) P.remove();
+  P = document.createElement("div"); P.id = "tpad"; P.className = "hidden"; document.body.append(P);
+  const d = Math.round(140 * TSIZE), pw = Math.round(112 * TSIZE); P.style.setProperty("--d", d + "px"); P.style.setProperty("--p", pw + "px");
+  const two = TP.two;
+  const zones = two ? [[0, 50], [50, 50]] : [[TSIDE === "left" ? 0 : 45, 55]];
+  zones.forEach(([left, width], seat) => {
+    const z = document.createElement("div"); z.className = "tz"; z.style.left = left + "%"; z.style.width = width + "%"; z.dataset.seat = seat;
+    const base = document.createElement("div"); base.className = "base idle"; base.innerHTML = '<div class="knob"></div>'; z.append(base); P.append(z);
+    const home = () => { const r = z.getBoundingClientRect(); const hx = two ? (seat === 0 ? d * .8 : r.width - d * .8) : (TSIDE === "left" ? d * .9 : r.width - d * .9); base.style.left = hx + "px"; base.style.top = (r.height - d * .9) + "px"; base.firstChild.style.transform = ""; base.classList.add("idle"); };
+    z.tpHome = home;
+    const S = TP.seats[seat], R = d * .5;
+    z.addEventListener("pointerdown", e => { if (S.id !== null) return; e.preventDefault(); S.id = e.pointerId; try { z.setPointerCapture(e.pointerId); } catch (x) { } const r = z.getBoundingClientRect(); S.ox = e.clientX - r.left; S.oy = e.clientY - r.top; S.x = S.y = 0; base.style.left = S.ox + "px"; base.style.top = S.oy + "px"; base.classList.remove("idle"); musicStart && musicStart(); });
+    z.addEventListener("pointermove", e => { if (e.pointerId !== S.id) return; e.preventDefault(); const r = z.getBoundingClientRect(); let dx = e.clientX - r.left - S.ox, dy = e.clientY - r.top - S.oy; const l = Math.hypot(dx, dy); if (l > R) { dx *= R / l; dy *= R / l; } S.x = dx / R; S.y = dy / R; base.firstChild.style.transform = `translate(${dx}px,${dy}px)`; });
+    const up = e => { if (e.pointerId !== S.id) return; S.id = null; S.x = S.y = 0; home(); };
+    z.addEventListener("pointerup", up); z.addEventListener("pointercancel", up); z.addEventListener("lostpointercapture", up);
+    if (two) { const lab = document.createElement("div"); lab.className = "tlab"; lab.textContent = seat === 0 ? "Player 1" : "Player 2"; lab.style[seat === 0 ? "left" : "right"] = "14px"; P.append(lab); }
+  });
+  const pows = two ? [[0, "left"], [1, "right"]] : [[0, TSIDE === "left" ? "right" : "left"]];
+  for (const [seat, side] of pows) {
+    const b = document.createElement("button"); b.className = "tpow"; b.textContent = "POWER"; b.style[side] = "22px"; b.style.bottom = two ? (pw * 1.25 + 30) + "px" : "26px";
+    const on = v => e => { e.preventDefault(); TP.pw[seat] = v; b.classList.toggle("down", v); };
+    b.addEventListener("pointerdown", on(true)); for (const ev of ["pointerup", "pointercancel", "pointerleave"]) b.addEventListener(ev, on(false));
+    b.addEventListener("contextmenu", e => e.preventDefault());
+    P.append(b);
+  }
+  requestAnimationFrame(() => P.querySelectorAll(".tz").forEach(z => z.tpHome()));
+}
+function tpTick() {
+  const want = tpWanted(), two = want && tpTwo();
+  if (want && (!$("tpad") || two !== TP.two || TP.dirty)) { TP.two = two; TP.dirty = false; tpBuild(); }
+  const P = $("tpad");
+  if (P && P.classList.contains("hidden") === want) { P.classList.toggle("hidden", !want); if (want) P.querySelectorAll(".tz").forEach(z => z.tpHome()); }
+  if (!want) { TP.seats.forEach(S => { S.id = null; S.x = S.y = 0; }); TP.pw = [false, false]; }
+  TP.shown = want;
+  for (let i = 0; i < 2; i++) { const k = POW_KEYS[i][0]; if (TP.pw[i]) { keys.add(k); TP.added[i] = true; } else if (TP.added[i]) { keys.delete(k); TP.added[i] = false; } }
+}
+setInterval(tpTick, 50);
+addEventListener("resize", () => { const P = $("tpad"); if (P) P.querySelectorAll(".tz").forEach(z => z.tpHome && z.tpHome()); });
+const tpVec = i => { const S = TP.seats[i]; if (S.id === null) return null; const l = Math.hypot(S.x, S.y); return l < .15 ? [0, 0] : [S.x, S.y]; };
+function tpFor(s) {
+  if (!TP.shown || !game) return null;
+  const net = game.o && game.o.net;
+  if (TP.two) return s === 0 ? tpVec(0) : s === 1 ? tpVec(1) : null;
+  if (net === "guest") return s === -1 ? tpVec(0) : null;
+  if (net === "host") return s === 0 || s === -1 ? tpVec(0) : null;
+  const h = tpHumans(game); return h.length && s === h[0] ? tpVec(0) : null;
+}
+{ const in0 = input; input = function (s) { const t = tpFor(s); return t || in0(s); }; }
+/* the quick words can be tapped */
+document.addEventListener("pointerdown", e => { const sp = e.target.closest && e.target.closest("#netEm span"); if (!sp) return; const i = [...sp.parentNode.children].indexOf(sp); if (i >= 0) dispatchEvent(new KeyboardEvent("keydown", { key: String(i + 1) })); });
+/* Settings: three switches for touch */
+{
+  const g = $("usGrid");
+  const mk = (id, b, t) => { const x = document.createElement("button"); x.className = "hubbtn sw"; x.id = id; x.innerHTML = `<b>${b}</b><span>${t}</span><em id="${id}S"></em>`; g.append(x); return x; };
+  if (g) {
+    const a = mk("usTouch", "Touch controls", "A joystick and a POWER button on the screen, for iPads and tablets");
+    const b = mk("usTSide", "Joystick side", "Which thumb moves your puck");
+    const c = mk("usTSize", "Touch control size", "How big the joystick and POWER button are");
+    const ui = () => { $("usTouchS").textContent = TCTL === "auto" ? (TOUCH_DEV ? "Auto · on" : "Auto · off") : TCTL === "on" ? "On" : "Off"; a.classList.toggle("on", touchOn());
+      $("usTSideS").textContent = TSIDE === "left" ? "Left" : "Right"; $("usTSizeS").textContent = TSIZE < 1 ? "Small" : TSIZE > 1 ? "Big" : "Normal"; };
+    a.onclick = () => { TCTL = TCTL === "auto" ? "on" : TCTL === "on" ? "off" : "auto"; store.set("faa4_touch", TCTL); TP.dirty = true; ui(); };
+    b.onclick = () => { TSIDE = TSIDE === "left" ? "right" : "left"; store.set("faa4_tside", TSIDE); TP.dirty = true; ui(); };
+    c.onclick = () => { TSIZE = TSIZE < 1 ? 1 : TSIZE > 1 ? .8 : 1.25; store.set("faa4_tsize", String(TSIZE)); TP.dirty = true; ui(); };
+    ui();
+  }
+}
 </script>
 </body>
 </html>
