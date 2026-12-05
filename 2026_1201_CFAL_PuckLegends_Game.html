@@ -1539,6 +1539,27 @@ body.wt #netEm,body.wt #bPause,body.wt #netBadge{display:none!important}
 /* 1 Dec 2026: settings and full screen only on the home screen; the in-game, menu, result and tournament buttons are gone */
 #bFull,#bGear,#hFull,#hGear,#eGear,#cupSet,#usAdmin{display:none!important}
 </style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,700;1,800;1,900&display=swap" rel="stylesheet">
+<style id="phoneCss">
+:root{--head:"Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif!important;--body:"Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif!important}
+body,button,input,select,textarea{font-family:var(--body)}
+/* phones (5 Dec 2026): Pause moves to the top-left so the POWER button never covers it; the home screen stacks in portrait */
+@media (pointer:coarse){#tools{top:auto!important;bottom:auto!important;left:max(8px,env(safe-area-inset-left));right:auto!important;top:max(84px,calc(env(safe-area-inset-top) + 74px))!important}#tools .ic{padding:6px 12px!important;font-size:13px!important;min-height:0!important;height:auto!important}}
+@media (max-width:600px) and (orientation:portrait){
+#plHome .logo{top:70px;font-size:40px}#plHome .logo div{font-size:9px;letter-spacing:.24em}
+#plHome .corner{right:10px;top:max(10px,env(safe-area-inset-top));gap:6px}#plHome .live{left:10px;top:max(10px,env(safe-area-inset-top));height:34px;padding:0 10px;font-size:12px}
+#plHome .corner .coin{height:36px;padding:0 10px;font-size:13px}#plHome .rnd{width:36px;height:36px}
+#plHome .pdock{left:10px!important;right:10px!important;bottom:max(12px,env(safe-area-inset-bottom))!important;grid-template-columns:1fr 1fr!important;gap:10px!important}
+#plHome .pdock .play{grid-column:1/3!important;grid-row:1!important;width:auto!important;height:92px!important}#plHome .play strong{font-size:44px!important}
+#plHome .pdock .online{grid-column:1/3!important;grid-row:2!important;width:auto!important;height:64px!important}#plHome .pdock .me{grid-column:1!important;grid-row:3!important}#plHome .pdock .side{grid-column:2!important;grid-row:3!important}#plHome .online strong{font-size:22px}
+#plHome .pdock .chip{height:70px!important}#plHome .me div{display:none}#plHome .me{justify-content:center}#plHome .me{justify-self:stretch}#plHome .side{justify-self:stretch;gap:8px}#plHome .pdock .sq{width:auto;flex:1}
+}
+@media (max-height:440px) and (orientation:landscape){#plHome .logo{font-size:34px;top:8px}#plHome .pdock{bottom:8px;gap:8px}#plHome .play,#plHome .online{height:72px}#plHome .play strong{font-size:38px}#plHome .pdock .chip{height:64px}}
+@media (max-width:600px) and (orientation:portrait){#toasts{top:140px!important}}
+#tpad .tpow{font-family:var(--head)!important;font-style:italic}
+#iosTip{position:fixed;left:12px;right:12px;bottom:max(14px,env(safe-area-inset-bottom));z-index:99;background:#0a1222f2;color:#fff;border:1px solid #7dffe9;border-radius:16px;padding:12px 14px;font:700 14px system-ui,sans-serif;display:flex;gap:10px;align-items:center}
+#iosTip button{margin-left:auto;background:#7dffe9;color:#042a2a;border:0;border-radius:10px;padding:8px 12px;font-weight:800}
+</style>
 <style id="touchCss">
 /* iPad and touch screens (4 Dec 2026) */
 html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -8655,7 +8676,17 @@ const fullOn = () => !!(document.fullscreenElement || document.webkitFullscreenE
    for the game while full screen (keyboard lock, where the browser has it), and if the browser drops full screen anyway the
    next click or key brings it back. A Full screen button sits next to Settings on the home screen and in every match; since 20 Nov 2026 it stays there while
    full screen is on and says "Exit full screen" (user: "make the exit full screen outside the settings"). */
-let FULLPREF = store.get("faa4_full") === "1";
+const PHONE_TAB = (navigator.maxTouchPoints || 0) > 0 || matchMedia("(pointer: coarse)").matches;
+/* phones and iPads go straight to full screen on the first touch unless the player turned it off (5 Dec 2026) */
+let FULLPREF = store.get("faa4_full") === "1" || (PHONE_TAB && store.get("faa4_full") !== "0");
+(function iosTip() {   // iPhone Safari has no full screen for pages: the way is Add to Home Screen
+  const el = document.documentElement, ios = /iPhone|iPod/.test(navigator.userAgent);
+  if (!ios || el.requestFullscreen || el.webkitRequestFullscreen || navigator.standalone || store.get("faa4_iostip")) return;
+  const d = document.createElement("div"); d.id = "iosTip";
+  d.innerHTML = "<span>For full screen: tap <b>Share</b> then <b>Add to Home Screen</b>, and open Puck Legends from there.</span><button>OK</button>";
+  d.querySelector("button").onclick = () => { store.set("faa4_iostip", "1"); d.remove(); };
+  document.body.appendChild(d);
+})();
 function fullUI() { const on = fullOn(); $("gFullS").textContent = on ? "On" : "Off"; $("gFull").classList.toggle("on", on); for (const id of ["hFull", "bFull"]) { const b = $(id); if (b) { b.textContent = on ? "Exit full screen" : "Full screen"; b.title = on ? "Leave full screen" : "Fill the screen"; } } }
 function fullEnter() { const el = document.documentElement; const r = (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (r && r.catch) r.catch(() => { }); }
 function fullClick() {
